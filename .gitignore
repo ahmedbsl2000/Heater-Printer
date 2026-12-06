@@ -38,3 +38,7 @@ next-env.d.ts
 
 # netlify
 .netlify
+
+# Local Netlify env import file (contains secrets)
+netlify-import.env
+

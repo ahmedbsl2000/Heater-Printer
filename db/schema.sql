@@ -1,4 +1,4 @@
-﻿-- SBA Print Studio - Neon PostgreSQL schema
+﻿-- SBA Print Studio - PostgreSQL schema (Supabase / Netlify DB / any Postgres)
 -- Run via /admin/settings "Initialize & Seed Database" or psql
 
 CREATE TABLE IF NOT EXISTS store_settings (
@@ -160,3 +160,4 @@ CREATE TABLE IF NOT EXISTS videos (
   sort_order INTEGER DEFAULT 0,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
+

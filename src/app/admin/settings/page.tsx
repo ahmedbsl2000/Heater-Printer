@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -6,19 +6,19 @@ type Settings = any;
 
 const defaultSettings = {
   store_name_ar: "?????? ??????? ???????? - ???? ??????",
-  store_name_fr: "Studio d'impression thermique - Sidi Bel Abb�s",
+  store_name_fr: "Studio d'impression thermique - Sidi Bel Abbès",
   location_ar: "???? ??????? ???????",
-  location_fr: "Sidi Bel Abb�s, Alg�rie",
+  location_fr: "Sidi Bel Abbès, Algérie",
   phone: "0674473811",
   whatsapp: "0674473811",
   owner_email: "ahmedbousahla@gmail.com",
   admin_notification_email: "ahmedbousahla@gmail.com",
-  payment_method_ar: "????? ??? ???????? ??? (COD) � ????? ????? ??? ?????? ?????? ?????????",
-  payment_method_fr: "Paiement � la livraison uniquement (COD) � Payez en esp�ces � la r�ception",
+  payment_method_ar: "????? ??? ???????? ??? (COD) — ????? ????? ??? ?????? ?????? ?????????",
+  payment_method_fr: "Paiement à la livraison uniquement (COD) — Payez en espèces à la réception",
   currency_ar: "??",
   currency_fr: "DA",
-  hero_title_ar: "???? ?????� ??????? ??? ???",
-  hero_title_fr: "Imprimez votre id�e� offrez-la avec style",
+  hero_title_ar: "???? ?????… ??????? ??? ???",
+  hero_title_fr: "Imprimez votre idée… offrez-la avec style",
   hero_sub_ar: "",
   hero_sub_fr: "",
   about_ar: "",
@@ -62,19 +62,19 @@ export default function AdminSettingsPage() {
       const res = await fetch("/api/admin/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(s) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Save failed");
-      setMsg({ type: "ok", text: "?? ????? ????? / Param�tres enregistr�s." });
+      setMsg({ type: "ok", text: "?? ????? ????? / Paramètres enregistrés." });
     } catch (e: any) { setMsg({ type: "err", text: e.message }); }
     finally { setSaving(false); }
   }
 
   async function initDb() {
-    if (!confirm("Initialize & seed the Neon database? This creates tables and inserts default products/wilayas/settings (safe to re-run).")) return;
+    if (!confirm("Initialize & seed the database? This creates tables and inserts default products/wilayas/settings (safe to re-run).")) return;
     setMsg(null);
     try {
       const res = await fetch("/api/admin/init-db", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "init" }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Init failed");
-      setMsg({ type: "ok", text: "? ????? ???????? ????? ??????? / Database initialized & seeded." });
+      setMsg({ type: "ok", text: "✅ قاعدة البيانات جاهزة ومُعبأة / Database initialized & seeded." });
     } catch (e: any) { setMsg({ type: "err", text: e.message }); }
   }
 
@@ -104,7 +104,7 @@ export default function AdminSettingsPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
           <div>
             <p className="font-extrabold">????????? / Settings</p>
-            <p className="text-xs text-slate-500">SBA Print Studio � Sidi Bel Abb�s</p>
+            <p className="text-xs text-slate-500">SBA Print Studio — Sidi Bel Abbès</p>
           </div>
           <div className="flex gap-2">
             <Link href="/admin" className="px-3 py-2 text-sm rounded-lg border border-slate-200 hover:border-emerald-400">? Dashboard</Link>
@@ -122,7 +122,7 @@ export default function AdminSettingsPage() {
         <section className="rounded-2xl border border-slate-200 bg-white p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h2 className="font-bold text-lg">????? ???????? / Database (Neon)</h2>
+              <h2 className="font-bold text-lg">????? ???????? / Database (Postgres/Supabase)</h2>
               <p className="text-sm text-slate-500 mt-1">???? ??????? ??????? ?????????? ???????? (58)? ?????????? ??????????. ??? ?????? ???????.</p>
               <p className="text-xs text-slate-400 mt-2">Requires <code>DATABASE_URL</code> in environment (Netlify/ .env.local).</p>
             </div>
@@ -194,7 +194,7 @@ export default function AdminSettingsPage() {
               <button onClick={save} disabled={saving} className="rounded-xl bg-emerald-600 text-white px-6 py-3 text-sm font-semibold hover:bg-emerald-700 disabled:opacity-60">
                 {saving ? "..." : "??? ????????? / Save Settings"}
               </button>
-              <span className="text-xs text-slate-500">??? ??? ????????? ?? ???? <code>store_settings</code> ??? Neon.</span>
+              <span className="text-xs text-slate-500">يتم حفظ الإعدادات في جدول <code>store_settings</code>.</span>
             </div>
           </>
         )}
@@ -230,3 +230,5 @@ function TextArea({ label, value, onChange }: { label: string; value: string; on
     </label>
   );
 }
+
+

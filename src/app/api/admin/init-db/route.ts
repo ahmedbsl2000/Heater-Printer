@@ -92,7 +92,7 @@ export async function POST(req: NextRequest) {
     ];
 
     for (const stmt of schemaStatements) {
-      await sql(stmt as any);
+      await sql.unsafe(stmt);
     }
 
     // Seed settings
@@ -184,3 +184,4 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: e?.message || "Init failed" }, { status: 500 });
   }
 }
+

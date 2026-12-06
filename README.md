@@ -1,15 +1,15 @@
-# SBA Print Studio (Sidi Bel Abbès) — Print-on-Demand COD Store
+ï»¿# SBA Print Studio (Sidi Bel AbbÃ¨s) â€” Print-on-Demand COD Store
 
-Full-stack Next.js 15 (App Router) + TypeScript + Tailwind CSS storefront for a local thermal-print studio in **Sidi Bel Abbès, Algeria**.
+Full-stack Next.js 15 (App Router) + TypeScript + Tailwind CSS storefront for a local thermal-print studio in **Sidi Bel AbbÃ¨s, Algeria**.
 
-Built for **Netlify** deployment with **Neon Serverless PostgreSQL** (`@neondatabase/serverless`).
+Built for **Netlify** deployment with **Postgres** (recommended: **Supabase** free tier, or Netlify DB).
 
 ## Owner / Studio (pre-seeded)
-- **Studio:** ?????? ??????? ???????? - ???? ?????? / Studio d'impression thermique - Sidi Bel Abbès
-- **Location:** Sidi Bel Abbès, Algeria (???? ??????? ???????)
+- **Studio:** ?????? ??????? ???????? - ???? ?????? / Studio d'impression thermique - Sidi Bel AbbÃ¨s
+- **Location:** Sidi Bel AbbÃ¨s, Algeria (???? ??????? ???????)
 - **Phone / WhatsApp:** 0674473811
 - **Email:** ahmedbousahla@gmail.com
-- **Payment:** **Cash on Delivery ONLY (COD)** — ????? ??? ???????? ??? (no CCP/BaridiMob/online payments)
+- **Payment:** **Cash on Delivery ONLY (COD)** â€” ????? ??? ???????? ??? (no CCP/BaridiMob/online payments)
 
 ## Features
 - Bilingual storefront (**Arabic RTL / French LTR**) + light/dark mode (persisted in `localStorage`)
@@ -31,7 +31,7 @@ Built for **Netlify** deployment with **Neon Serverless PostgreSQL** (`@neondata
 - Next.js 15 (App Router), React 19, TypeScript
 - Tailwind CSS + shadcn/ui-ready setup (`components.json`, `cn` util)
 - Lucide icons
-- Neon serverless PostgreSQL (`@neondatabase/serverless`)
+- Postgres (`postgres` / postgres.js) â€” works with Supabase, Netlify DB, or any Postgres
 - Nodemailer (SMTP)
 - Netlify (`@netlify/plugin-nextjs`)
 
@@ -51,7 +51,7 @@ Open http://localhost:3000
 See `.env.example`.
 
 Required for DB-backed features:
-- `DATABASE_URL` (Neon connection string)
+- `DATABASE_URL` (Postgres connection string â€” Supabase/Netlify DB/etc.)
 - `ADMIN_PASSWORD` (admin login password; default `admin123`)
 
 Optional (can also be set in Admin Settings and saved in DB):
@@ -60,14 +60,14 @@ Optional (can also be set in Admin Settings and saved in DB):
 - `DISCORD_WEBHOOK_URL`
 - `NEXT_PUBLIC_BASE_URL`
 
-## 3) Initialize the database (Neon)
-1. Create a Neon project/database and copy the connection string into `DATABASE_URL`.
+## 3) Initialize the database (Supabase / Postgres)
+1. Create a free Supabase project (or Netlify DB). Copy the Postgres connection string into `DATABASE_URL`. (Supabase: Project Settings > Database > Connection string; for serverless use the pooled/transaction URI.)
 2. Start the app and go to `/admin/login` (password = `ADMIN_PASSWORD`).
 3. Open `/admin/settings` and click **"One-Click Initialize & Seed Database"**.
 
 This creates tables and seeds:
 - `store_settings` (owner pre-filled)
-- `wilayas` (all 58 wilayas, Sidi Bel Abbès code 22 local rates: 300/200 DA)
+- `wilayas` (all 58 wilayas, Sidi Bel AbbÃ¨s code 22 local rates: 300/200 DA)
 - `products` (8 products with exact prices/costs)
 - `promo_collections` (3 bundles)
 - demo `videos`
@@ -93,20 +93,20 @@ This repo includes `netlify.toml` configured for Next.js.
 7. Open `/admin/settings` and click **Initialize & Seed Database** once.
 
 ## 5) Admin usage
-- `/admin/login` — admin login
-- `/admin` — dashboard (orders/messages)
-- `/admin/settings` — store settings + DB init + test email/discord
-- `/admin/orders/[id]/print` — A4 dual receipt (print both copies on one A4 sheet)
+- `/admin/login` â€” admin login
+- `/admin` â€” dashboard (orders/messages)
+- `/admin/settings` â€” store settings + DB init + test email/discord
+- `/admin/orders/[id]/print` â€” A4 dual receipt (print both copies on one A4 sheet)
 
 ## Product pricing (seeded)
-1. Mug: 1,200 DA (5+: 950 DA) — cost 180 DA
-2. T-shirt: 2,500 DA (5+: 1,950 DA) — cost 550 DA
-3. Cap: 1,800 DA (5+: 1,400 DA) — cost 340 DA
-4. Cushion: 2,800 DA (5+: 2,200 DA) — cost 650 DA
-5. Phone case: 1,800 DA (5+: 1,350 DA) — cost 350 DA
-6. Mousepad: 1,400 DA (5+: 1,050 DA) — cost 250 DA
-7. Football jersey: 3,200 DA (5+: 2,400 DA) — cost 700 DA
-8. Kids clothes: 2,200 DA (5+: 1,700 DA) — cost 450 DA
+1. Mug: 1,200 DA (5+: 950 DA) â€” cost 180 DA
+2. T-shirt: 2,500 DA (5+: 1,950 DA) â€” cost 550 DA
+3. Cap: 1,800 DA (5+: 1,400 DA) â€” cost 340 DA
+4. Cushion: 2,800 DA (5+: 2,200 DA) â€” cost 650 DA
+5. Phone case: 1,800 DA (5+: 1,350 DA) â€” cost 350 DA
+6. Mousepad: 1,400 DA (5+: 1,050 DA) â€” cost 250 DA
+7. Football jersey: 3,200 DA (5+: 2,400 DA) â€” cost 700 DA
+8. Kids clothes: 2,200 DA (5+: 1,700 DA) â€” cost 450 DA
 
 ## Notes / Netlify constraints
 - No file uploads to local disk. `/api/upload` uses Cloudinary when configured; otherwise it accepts/returns compressed Data URLs (client compresses to max 1000px).
@@ -114,4 +114,5 @@ This repo includes `netlify.toml` configured for Next.js.
 - Discord notifications require a Discord channel webhook URL.
 
 ## Security note
-The DB connection string you paste into `.env.local` contains credentials. **Do not commit `.env.local`** and do not share it publicly. Rotate the Neon password if it was exposed.
+The DB connection string you paste into `.env.local` contains credentials. **Do not commit `.env.local`** and do not share it publicly. Rotate the database password if it was exposed.
+

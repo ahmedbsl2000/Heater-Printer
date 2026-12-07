@@ -42,13 +42,21 @@ export default function AdminSettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [dbUrl, setDbUrl] = useState("");
+  const [dbInfo, setDbInfo] = useState<any>(null);
+  const [dbSaving, setDbSaving] = useState(false);
 
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch("/api/admin/settings");
+        const [res, dbRes] = await Promise.all([
+          fetch("/api/admin/settings"),
+          fetch("/api/admin/db-config"),
+        ]);
         const data = await res.json();
         if (res.ok && data.settings) setS({ ...defaultSettings, ...data.settings });
+        const dbData = await dbRes.json().catch(() => null);
+        if (dbRes.ok && dbData) setDbInfo(dbData);
       } catch {}
       setLoading(false);
     })();
@@ -76,6 +84,35 @@ export default function AdminSettingsPage() {
       if (!res.ok) throw new Error(data.error || "Init failed");
       setMsg({ type: "ok", text: "✅ قاعدة البيانات جاهزة ومُعبأة / Database initialized & seeded." });
     } catch (e: any) { setMsg({ type: "err", text: e.message }); }
+  }
+
+  async function saveDbUrl() {
+    if (!dbUrl.trim()) { setMsg({ type: "err", text: "أدخل رابط قاعدة البيانات / Enter DATABASE_URL" }); return; }
+    setDbSaving(true); setMsg(null);
+    try {
+      const res = await fetch("/api/admin/db-config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ database_url: dbUrl.trim() }) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to save DB URL");
+      setMsg({ type: "ok", text: "✅ " + (data.message || "Database URL saved") });
+      setDbUrl("");
+      const info = await fetch("/api/admin/db-config").then(r => r.json()).catch(() => null);
+      if (info) setDbInfo(info);
+    } catch (e: any) { setMsg({ type: "err", text: e.message }); }
+    finally { setDbSaving(false); }
+  }
+
+  async function clearDbUrl() {
+    if (!confirm("Clear runtime DATABASE_URL override? (Env DATABASE_URL will be used if set)")) return;
+    setDbSaving(true); setMsg(null);
+    try {
+      const res = await fetch("/api/admin/db-config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "clear" }) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed");
+      setMsg({ type: "ok", text: data.message || "Cleared" });
+      const info = await fetch("/api/admin/db-config").then(r => r.json()).catch(() => null);
+      if (info) setDbInfo(info);
+    } catch (e: any) { setMsg({ type: "err", text: e.message }); }
+    finally { setDbSaving(false); }
   }
 
   async function testEmail() {
@@ -118,21 +155,47 @@ export default function AdminSettingsPage() {
           <div className={`rounded-xl px-4 py-3 text-sm border ${msg.type === "ok" ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-rose-50 border-rose-200 text-rose-700"}`}>{msg.text}</div>
         )}
 
-        {/* DB init */}
+                {/* DB init */}
         <section className="rounded-2xl border border-slate-200 bg-white p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h2 className="font-bold text-lg">????? ???????? / Database (Postgres/Supabase)</h2>
-              <p className="text-sm text-slate-500 mt-1">???? ??????? ??????? ?????????? ???????? (58)? ?????????? ??????????. ??? ?????? ???????.</p>
-              <p className="text-xs text-slate-400 mt-2">Requires <code>DATABASE_URL</code> in environment (Netlify/ .env.local).</p>
+              <h2 className="font-bold text-lg">قاعدة البيانات / Database (Postgres/Supabase)</h2>
+              <p className="text-sm text-slate-500 mt-1">أنشئ الجداول واملأها بالمنتجات، الولايات (58)، والإعدادات الافتراضية. آمن لإعادة التشغيل.</p>
+              <p className="text-xs text-slate-400 mt-2">يمكنك وضع رابط قاعدة البيانات من هنا أو من متغيرات البيئة في Netlify.</p>
+              <div className="mt-3 text-xs text-slate-600 space-y-1">
+                <p>الحالة: <span className={dbInfo?.configured ? "text-emerald-700 font-semibold" : "text-amber-700 font-semibold"}>{dbInfo?.configured ? "متصل/مضبوط" : "غير مضبوط"}</span> {dbInfo?.source ? `(source: ${dbInfo.source})` : ""}</p>
+                {dbInfo?.runtime_masked ? <p>Runtime URL: <code className="break-all">{dbInfo.runtime_masked}</code></p> : null}
+                {dbInfo?.env_masked ? <p>Env URL: <code className="break-all">{dbInfo.env_masked}</code></p> : null}
+              </div>
             </div>
             <button onClick={initDb} className="rounded-xl bg-slate-900 text-white px-5 py-3 text-sm font-semibold hover:bg-slate-700">
-              ? One-Click Initialize & Seed Database
+              ⚡ One-Click Initialize & Seed Database
             </button>
           </div>
-        </section>
 
-        {loading ? <div className="text-sm text-slate-500">Loading settings...</div> : (
+          <div className="mt-5 border-t border-slate-200 pt-4">
+            <label className="block text-sm font-medium mb-1.5 text-slate-700">DATABASE_URL (Supabase / Postgres) — قابل للتغيير من الإعدادات</label>
+            <div className="flex flex-col md:flex-row gap-3">
+              <input
+                value={dbUrl}
+                onChange={(e) => setDbUrl(e.target.value)}
+                dir="ltr"
+                placeholder="postgresql://postgres:password@db.xxx.supabase.co:5432/postgres?sslmode=require"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+              />
+              <button onClick={saveDbUrl} disabled={dbSaving} className="rounded-xl bg-emerald-600 text-white px-5 py-3 text-sm font-semibold hover:bg-emerald-700 disabled:opacity-60 whitespace-nowrap">
+                {dbSaving ? "..." : "حفظ واختبار الاتصال / Save & Test"}
+              </button>
+              <button onClick={clearDbUrl} disabled={dbSaving} className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold hover:border-rose-400 disabled:opacity-60 whitespace-nowrap">
+                مسح اليدوي / Clear
+              </button>
+            </div>
+            <p className="text-xs text-slate-500 mt-2">
+              ملاحظة: على Netlify قد لا يبقى الحفظ في ملف بعد إعادة التشغيل (Serverless). الأفضل وضعه أيضاً في Netlify Environment Variables. هذا الخيار مفيد للتجربة/التعديل السريع.
+            </p>
+          </div>
+        </section>
+{loading ? <div className="text-sm text-slate-500">Loading settings...</div> : (
           <>
             <Section title="???? ????? / Studio Identity">
               <Grid>
@@ -230,5 +293,6 @@ function TextArea({ label, value, onChange }: { label: string; value: string; on
     </label>
   );
 }
+
 
 

@@ -63,7 +63,7 @@ Optional (can also be set in Admin Settings and saved in DB):
 ## 3) Initialize the database (Supabase / Postgres)
 1. Create a free Supabase project (or Netlify DB). Copy the Postgres connection string into `DATABASE_URL`. (Supabase: Project Settings > Database > Connection string; for serverless use the pooled/transaction URI.)
 2. Start the app and go to `/admin/login` (password = `ADMIN_PASSWORD`).
-3. Open `/admin/settings` and click **"One-Click Initialize & Seed Database"**.
+3. Open `/admin/settings`, paste your `DATABASE_URL` (Supabase/Postgres) in the Database section (or set it in Netlify env), then click **"One-Click Initialize & Seed Database"**.
 
 This creates tables and seeds:
 - `store_settings` (owner pre-filled)
@@ -115,4 +115,5 @@ This repo includes `netlify.toml` configured for Next.js.
 
 ## Security note
 The DB connection string you paste into `.env.local` contains credentials. **Do not commit `.env.local`** and do not share it publicly. Rotate the database password if it was exposed.
+
 

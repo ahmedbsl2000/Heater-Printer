@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
     setRuntimeDatabaseUrl(url);
     resetDbConnection();
     const sql = getDb();
-    await sqlSELECT 1 as ok;
+    await sql`SELECT 1 as ok`;
 
     return NextResponse.json({ ok: true, message: "Database connection saved and tested successfully.", runtime_masked: maskDbUrl(url) });
   } catch (e: any) {

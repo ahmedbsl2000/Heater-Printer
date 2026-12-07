@@ -26,7 +26,7 @@ export default function AdminLogin() {
         <div className="mb-5">
           <p className="text-sm text-emerald-700 font-semibold">SBA Print Studio</p>
           <h1 className="text-2xl font-extrabold text-slate-900">???? ??????? / Admin</h1>
-          <p className="text-sm text-slate-500 mt-1">Sidi Bel Abbès — 0674473811</p>
+          <p className="text-sm text-slate-500 mt-1">Sidi Bel AbbÎ¦s Ã¹ 0674473811</p>
         </div>
         <form onSubmit={submit} className="space-y-4">
           <div>

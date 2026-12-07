@@ -151,7 +151,7 @@ export async function POST(req: NextRequest) {
       ['cap','كاسكيطة مخصصة','Casquette personnalisée','كاسكيطة أنيقة بطباعة/تطريز حراري لشعارك أو اسمك.','Casquette élégante avec impression thermique de votre logo ou nom.','accessories',1800,1400,340,'cap',JSON.stringify(["#000000","#1e3a8a","#dc2626","#ffffff","#16a34a"]),JSON.stringify(["Réglable"]),3],
       ['cushion','مخدة مطبوعة','Coussin imprimé','مخدة ناعمة بطباعة صورة أو اسم بجودة عالية. هدية مميزة.','Coussin doux imprimé avec photo ou nom en haute qualité. Un cadeau unique.','personal',2800,2200,650,'cushion',JSON.stringify(["#ffffff","#fce7f3","#dbeafe","#fef9c3"]),JSON.stringify(["40x40cm"]),4],
       ['phone-case','كفر هاتف شخصي','Coque téléphone personnalisée','كفر هاتف مقاوم بطباعة حرارية لتصميمك أو شعارك.','Coque de téléphone résistante avec impression thermique de votre design.','accessories',1800,1350,350,'phonecase',JSON.stringify(["#000000","#ffffff","#dc2626","#1e3a8a"]),JSON.stringify(["iPhone","Samsung","Xiaomi","Autre"]),5],
-      ['mousepad','ماوس باد مخصص','Tapis de souris personnalisé','ماوس باد مريح بسطح طباعة ممتاز للمكتب أو gaming.','Tapis de souris confortable avec surface d''impression idéale pour bureau ou gaming.','accessories',1400,1050,250,'mousepad',JSON.stringify(["#000000","#1e293b","#1e3a8a","#dc2626"]),JSON.stringify(["22x18cm","80x30cm XL"]),6],
+      ['mousepad','ماوس باد مخصص','Tapis de souris personnalisé','ماوس باد مريح بسطح طباعة ممتاز للمكتب أو gaming.','Tapis de souris confortable avec surface d\'impression idéale pour bureau ou gaming.','accessories',1400,1050,250,'mousepad',JSON.stringify(["#000000","#1e293b","#1e3a8a","#dc2626"]),JSON.stringify(["22x18cm","80x30cm XL"]),6],
       ['jersey','تيشيرت فريق كرة','Maillot de football équipe','ماillot رياضي خفيف مخصص للفرق مع الاسم والرقم والشعار.','Maillot sportif léger personnalisé pour équipes avec nom, numéro et logo.','business',3200,2400,700,'jersey',JSON.stringify(["#dc2626","#1e3a8a","#16a34a","#f59e0b","#000000","#ffffff"]),JSON.stringify(["S","M","L","XL","XXL"]),7],
       ['kids','ملابس أطفال مطبوعة','Vêtements enfants imprimés','تيشيرت أطفال قطني ناعم بطباعة آمنة وملونة.','T-shirt enfant en coton doux avec impression sûre et colorée.','apparel',2200,1700,450,'kids',JSON.stringify(["#ffffff","#fce7f3","#dbeafe","#fef9c3","#86efac"]),JSON.stringify(["2-4 ans","4-6 ans","6-8 ans","8-10 ans","10-12 ans"]),8],
     ] as const;
@@ -174,7 +174,7 @@ export async function POST(req: NextRequest) {
     const vidCount = await sql`SELECT COUNT(*)::int as c FROM videos`;
     if ((vidCount[0] as any)?.c === 0) {
       await sql`INSERT INTO videos (title_ar,title_fr,url,kind,sort_order) VALUES
-        ('شاهد عملية الطباعة الحرارية','Découvrez le processus d''impression thermique','https://www.youtube.com/watch?v=J8d6gYVQ0uU','youtube',1),
+        ('شاهد عملية الطباعة الحرارية','Découvrez le processus d\'impression thermique','https://www.youtube.com/watch?v=J8d6gYVQ0uU','youtube',1),
         ('أمثلة على منتجات مطبوعة','Exemples de produits imprimés','https://www.youtube.com/watch?v=9No-FiEInLA','youtube',2)`;
     }
 

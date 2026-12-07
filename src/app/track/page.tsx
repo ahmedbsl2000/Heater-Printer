@@ -27,7 +27,7 @@ function TrackInner({ settings }: { settings: StoreSettings }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Not found");
       setOrder(data.order);
-    } catch (err: any) { setError(lang === "ar" ? "?? ??? ?????? ??? ?????. ???? ?? ????? ???? ??????." : "Commande introuvable. Vérifiez le code et le téléphone."); }
+    } catch (err: any) { setError(lang === "ar" ? "?? ??? ?????? ??? ?????. ???? ?? ????? ???? ??????." : "Commande introuvable. VÃ©rifiez le code et le tÃ©lÃ©phone."); }
     finally { setLoading(false); }
   }
 
@@ -87,7 +87,7 @@ function TrackInner({ settings }: { settings: StoreSettings }) {
                   <p className="font-semibold mb-2">{T.customerInfo}</p>
                   <p>{order.customer_name}</p>
                   <p dir="ltr" className="text-[var(--muted)]">{order.phone}</p>
-                  <p className="text-[var(--muted)]">{order.wilaya_name} — {order.commune}</p>
+                  <p className="text-[var(--muted)]">{order.wilaya_name} â€” {order.commune}</p>
                   <p className="text-[var(--muted)]">{order.delivery_type === "home" ? T.homeDelivery : T.deskDelivery}</p>
                 </div>
                 <div className="rounded-xl bg-amber-50 dark:bg-amber-900/10 p-4 border border-amber-100 dark:border-amber-900">
@@ -111,7 +111,7 @@ function TrackInner({ settings }: { settings: StoreSettings }) {
                         {it.logo_url ? <img src={it.logo_url} alt="logo" className="h-12 w-12 rounded-lg object-contain bg-white border border-[var(--border)]" /> : <div className="h-12 w-12 rounded-lg bg-slate-100 dark:bg-slate-800" />}
                         <div>
                           <p className="font-medium">{lang === "ar" ? it.product_name_ar : it.product_name_fr}</p>
-                          <p className="text-xs text-[var(--muted)]">{T.qty}: {it.quantity} {it.color ? `• ${it.color}` : ""} {it.size ? `• ${it.size}` : ""} {it.custom_text ? `• "${it.custom_text}"` : ""}</p>
+                          <p className="text-xs text-[var(--muted)]">{T.qty}: {it.quantity} {it.color ? `â€¢ ${it.color}` : ""} {it.size ? `â€¢ ${it.size}` : ""} {it.custom_text ? `â€¢ "${it.custom_text}"` : ""}</p>
                         </div>
                       </div>
                       <div className="font-semibold">{formatDA(it.line_total, lang)}</div>
@@ -135,9 +135,9 @@ export default function TrackPage() {
   // Fallback defaults
   const s = settings || {
     phone: "0674473811", whatsapp: "0674473811", owner_email: "ahmedbousahla@gmail.com",
-    store_name_ar: "?????? ??????? ???????? - ???? ??????", store_name_fr: "Studio d'impression thermique - Sidi Bel Abbès",
-    location_ar: "???? ??????? ???????", location_fr: "Sidi Bel Abbès, Algérie",
-    payment_method_ar: "????? ??? ???????? ??? (COD)", payment_method_fr: "Paiement à la livraison uniquement (COD)",
+    store_name_ar: "?????? ??????? ???????? - ???? ??????", store_name_fr: "Studio d'impression thermique - Sidi Bel AbbÃ¨s",
+    location_ar: "???? ??????? ???????", location_fr: "Sidi Bel AbbÃ¨s, AlgÃ©rie",
+    payment_method_ar: "????? ??? ???????? ??? (COD)", payment_method_fr: "Paiement Ã  la livraison uniquement (COD)",
   } as StoreSettings;
   return <Providers><TrackInner settings={s} /></Providers>;
 }

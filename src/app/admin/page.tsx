@@ -19,8 +19,8 @@ export default async function AdminPage() {
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold">S</div>
             <div>
-              <p className="font-extrabold leading-tight">SBA Print Studio — Admin</p>
-              <p className="text-xs text-slate-500">Sidi Bel Abbès • 0674473811 • ahmedbousahla@gmail.com</p>
+              <p className="font-extrabold leading-tight">SBA Print Studio Ã¹ Admin</p>
+              <p className="text-xs text-slate-500">Sidi Bel AbbÎ¦s Ã² 0674473811 Ã² ahmedbousahla@gmail.com</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -51,7 +51,7 @@ export default async function AdminPage() {
         <div className="grid lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 rounded-2xl border border-slate-200 bg-white overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-              <h2 className="font-bold">??? ??????? / Dernières commandes</h2>
+              <h2 className="font-bold">??? ??????? / DerniÎ¦res commandes</h2>
               <span className="text-xs text-slate-500">{orders.length} total</span>
             </div>
             <div className="overflow-x-auto">
@@ -104,7 +104,7 @@ export default async function AdminPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="font-semibold text-sm">{m.name} {m.status === "new" && <span className="ml-1 inline-block h-2 w-2 rounded-full bg-emerald-500 align-middle" />}</p>
-                      <p className="text-xs text-slate-500" dir="ltr">{m.phone} {m.email ? `• ${m.email}` : ""}</p>
+                      <p className="text-xs text-slate-500" dir="ltr">{m.phone} {m.email ? `Ã² ${m.email}` : ""}</p>
                     </div>
                     <span className="text-[10px] text-slate-400 whitespace-nowrap">{new Date(m.created_at).toLocaleDateString("fr-DZ")}</span>
                   </div>

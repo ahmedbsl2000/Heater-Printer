@@ -23,7 +23,7 @@ export default async function PrintOrderPage({ params }: { params: Promise<{ id:
       <div className="no-print max-w-[210mm] mx-auto mb-4 flex items-center justify-between gap-3">
         <div>
           <h1 className="font-bold text-slate-900">A4 Dual Receipt / ??? ?????</h1>
-          <p className="text-sm text-slate-500">Order {order.order_code} — ???? ????? ?? ???? A4.</p>
+          <p className="text-sm text-slate-500">Order {order.order_code} Ã¹ ???? ????? ?? ???? A4.</p>
         </div>
         <div className="flex gap-2">
           <a href="/admin" className="px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm">? Admin</a>
@@ -39,7 +39,7 @@ export default async function PrintOrderPage({ params }: { params: Promise<{ id:
               <h2 className="text-xl font-extrabold leading-tight">{settings.store_name_ar}</h2>
               <p className="text-sm font-semibold text-slate-700">{settings.store_name_fr}</p>
               <p className="text-xs text-slate-600 mt-1">{settings.location_fr} / {settings.location_ar}</p>
-              <p className="text-xs text-slate-600" dir="ltr">Tél/WhatsApp: {settings.phone} • {settings.owner_email}</p>
+              <p className="text-xs text-slate-600" dir="ltr">TÎ˜l/WhatsApp: {settings.phone} Ã² {settings.owner_email}</p>
             </div>
             <div className="text-end">
               <div className="inline-block border-2 border-slate-900 rounded-lg px-4 py-2">
@@ -105,7 +105,7 @@ export default async function PrintOrderPage({ params }: { params: Promise<{ id:
               <div className="flex justify-between text-xs py-0.5"><span>Livraison</span><span>{formatDA(Number(order.delivery_fee), "fr")}</span></div>
               <div className="flex justify-between text-xs py-0.5"><span>Remise</span><span>- {formatDA(Number(order.discount), "fr")}</span></div>
               <div className="mt-1 border-2 border-slate-900 rounded-lg px-3 py-2 bg-amber-50">
-                <p className="text-[10px] font-bold text-slate-700">COD — ?????? ?????? ?????? ??? ????????</p>
+                <p className="text-[10px] font-bold text-slate-700">COD Ã¹ ?????? ?????? ?????? ??? ????????</p>
                 <p className="text-xl font-extrabold">{formatDA(Number(order.total), "fr")}</p>
               </div>
             </div>
@@ -115,7 +115,7 @@ export default async function PrintOrderPage({ params }: { params: Promise<{ id:
         <div className="print-cut px-6 py-2">
           <div className="border-t-2 border-dashed border-slate-500 relative">
             <span className="absolute left-1/2 -translate-x-1/2 -top-3 bg-white px-3 text-[11px] text-slate-600 whitespace-nowrap">
-              ? ----------------------------------------- ?? ??? / Découper ici ----------------------------------------- ?
+              ? ----------------------------------------- ?? ??? / DÎ˜couper ici ----------------------------------------- ?
             </span>
           </div>
         </div>
@@ -125,7 +125,7 @@ export default async function PrintOrderPage({ params }: { params: Promise<{ id:
             <div>
               <p className="text-[10px] text-slate-500 uppercase tracking-wide">Copie Atelier / ???? ??????? ????????</p>
               <h3 className="text-base font-extrabold">{settings.store_name_fr}</h3>
-              <p className="text-[11px] text-slate-600" dir="ltr">{settings.phone} • {settings.location_fr}</p>
+              <p className="text-[11px] text-slate-600" dir="ltr">{settings.phone} Ã² {settings.location_fr}</p>
             </div>
             <div className="text-end">
               <p className="font-mono font-extrabold text-lg">{order.order_code}</p>
@@ -147,8 +147,8 @@ export default async function PrintOrderPage({ params }: { params: Promise<{ id:
             <div className="border border-slate-300 rounded p-2">
               <p className="text-[10px] text-slate-500 font-bold">Finance</p>
               <p>Total COD: <span className="font-bold">{formatDA(Number(order.total), "fr")}</span></p>
-              <p>Coût prod: {formatDA(totalProductionCost, "fr")}</p>
-              <p className="font-semibold text-emerald-700">Bénéfice net: {formatDA(netProfit, "fr")}</p>
+              <p>Coâˆšt prod: {formatDA(totalProductionCost, "fr")}</p>
+              <p className="font-semibold text-emerald-700">BÎ˜nÎ˜fice net: {formatDA(netProfit, "fr")}</p>
             </div>
           </div>
 
@@ -156,9 +156,9 @@ export default async function PrintOrderPage({ params }: { params: Promise<{ id:
             <thead>
               <tr className="bg-slate-100">
                 <th className="border border-slate-300 px-2 py-1 text-start">Produit</th>
-                <th className="border border-slate-300 px-2 py-1 text-center">Qté</th>
+                <th className="border border-slate-300 px-2 py-1 text-center">QtÎ˜</th>
                 <th className="border border-slate-300 px-2 py-1 text-start">Couleur/Taille</th>
-                <th className="border border-slate-300 px-2 py-1 text-start">Texte personnalisé</th>
+                <th className="border border-slate-300 px-2 py-1 text-start">Texte personnalisÎ˜</th>
                 <th className="border border-slate-300 px-2 py-1 text-start">Logo</th>
               </tr>
             </thead>
@@ -187,7 +187,7 @@ export default async function PrintOrderPage({ params }: { params: Promise<{ id:
             <div className="border border-slate-300 rounded p-3">
               <p className="text-[10px] font-bold text-slate-500 uppercase mb-2">Checklist production / ????? ???????</p>
               <div className="grid grid-cols-2 gap-y-2 text-xs">
-                {["?? ??????? / Design prêt", "??? ??????? ??????? / Imprimé", "?? ??????? / Emballé", "???? ??????? / Remis au livreur"].map((label) => (
+                {["?? ??????? / Design prÎ©t", "??? ??????? ??????? / ImprimÎ˜", "?? ??????? / EmballÎ˜", "???? ??????? / Remis au livreur"].map((label) => (
                   <label key={label} className="flex items-center gap-2">
                     <span className="inline-block h-4 w-4 border border-slate-500 rounded-sm" />
                     <span>{label}</span>

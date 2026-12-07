@@ -1,4 +1,4 @@
-﻿import nodemailer from "nodemailer";
+import nodemailer from "nodemailer";
 import type { StoreSettings, Order, OrderItem, ContactMessage } from "./types";
 import { formatDA } from "./utils";
 

@@ -1,4 +1,4 @@
-﻿import postgres from "postgres";
+import postgres from "postgres";
 import { getRuntimeDatabaseUrl } from "./runtime-config";
 
 type Sql = ReturnType<typeof postgres>;

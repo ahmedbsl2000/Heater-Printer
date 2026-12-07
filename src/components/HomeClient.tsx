@@ -1,4 +1,4 @@
-﻿      {/* CUSTOMIZER + ORDER */}
+      {/* CUSTOMIZER + ORDER */}
       <section id="customizer" className="container-shell py-12 scroll-mt-24">
         <div className="grid lg:grid-cols-2 gap-8 items-start">
           <div className="card p-5 sm:p-6">

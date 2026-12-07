@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import Link from "next/link";
 import { useI18n } from "./Providers";
 import { Phone, Mail, MapPin, MessageCircle, ShoppingBag, Facebook, Instagram } from "lucide-react";

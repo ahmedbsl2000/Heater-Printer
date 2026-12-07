@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import React from "react";
 
 export type MockupType = "mug" | "tshirt" | "cap" | "cushion" | "phonecase" | "mousepad" | "jersey" | "kids";

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { t, type Lang } from "@/lib/i18n";
 

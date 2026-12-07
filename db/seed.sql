@@ -1,4 +1,4 @@
-﻿-- Seed data for SBA Print Studio
+-- Seed data for SBA Print Studio
 -- Store settings (owner pre-seeded)
 INSERT INTO store_settings (
   id, store_name_ar, store_name_fr, location_ar, location_fr, phone, whatsapp, owner_email, admin_notification_email,

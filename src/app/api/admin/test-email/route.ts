@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
 import { getSettings } from "@/lib/data";
 import { sendTestEmail } from "@/lib/notify";

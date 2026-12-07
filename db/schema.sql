@@ -1,4 +1,4 @@
-﻿-- SBA Print Studio - PostgreSQL schema (Supabase / Netlify DB / any Postgres)
+-- SBA Print Studio - PostgreSQL schema (Supabase / Netlify DB / any Postgres)
 -- Run via /admin/settings "Initialize & Seed Database" or psql
 
 CREATE TABLE IF NOT EXISTS store_settings (

@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
 import { getDb, resetDbConnection } from "@/lib/db";
 import { getRuntimeDatabaseUrl, setRuntimeDatabaseUrl, clearRuntimeDatabaseUrl, maskDbUrl } from "@/lib/runtime-config";

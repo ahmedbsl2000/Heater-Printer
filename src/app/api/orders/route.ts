@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { getSettings, getWilayas, getProducts } from "@/lib/data";
 import { orderCode, isValidDzPhone } from "@/lib/utils";

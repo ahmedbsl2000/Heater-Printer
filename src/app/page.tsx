@@ -1,4 +1,4 @@
-﻿import { getSettings, getProducts, getPromos, getWilayas } from "@/lib/data";
+import { getSettings, getProducts, getPromos, getWilayas } from "@/lib/data";
 import { Providers } from "@/components/Providers";
 import HomeClient from "@/components/HomeClient";
 

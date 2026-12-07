@@ -1,4 +1,4 @@
-﻿# SBA Print Studio (Sidi Bel Abbès) — Print-on-Demand COD Store
+# SBA Print Studio (Sidi Bel Abbès) — Print-on-Demand COD Store
 
 Full-stack Next.js 15 (App Router) + TypeScript + Tailwind CSS storefront for a local thermal-print studio in **Sidi Bel Abbès, Algeria**.
 

@@ -1,4 +1,4 @@
-﻿export type StoreSettings = {
+export type StoreSettings = {
   id: number;
   store_name_ar: string;
   store_name_fr: string;

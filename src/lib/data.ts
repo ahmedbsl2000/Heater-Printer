@@ -1,4 +1,4 @@
-﻿import { getDb } from "./db";
+import { getDb } from "./db";
 import { DEFAULT_SETTINGS, type StoreSettings, type Product, type PromoCollection, type Wilaya, type Order, type OrderItem, type ContactMessage } from "./types";
 
 function safeJson<T>(v: any, fallback: T): T {

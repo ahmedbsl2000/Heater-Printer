@@ -1,4 +1,4 @@
-﻿export type Lang = "ar" | "fr";
+export type Lang = "ar" | "fr";
 
 export const t = {
   ar: {

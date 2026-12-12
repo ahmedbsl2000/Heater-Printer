@@ -1,16 +1,12 @@
+# Netlify build settings for this Next.js app.
+# If the repository root is above this folder, set the Netlify
+# "Base directory" to that folder; Netlify then reads this file from there.
 [build]
-  command = "npm run build"
+  command = "pnpm build"
   publish = ".next"
 
-[[plugins]]
-  package = "@netlify/plugin-nextjs"
-
 [build.environment]
-  NODE_VERSION = "20"
+  NODE_VERSION = "24"
 
-# Handle Next.js app router on Netlify
-[[redirects]]
-  from = "/*"
-  to = "/.netlify/functions/___netlify-handler"
-  status = 200
-  force = false
+# Next.js server rendering, image optimization and server actions
+# are handled by the Netlify Next.js runtime (installed automatically).

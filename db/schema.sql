@@ -1,163 +1,141 @@
--- SBA Print Studio - PostgreSQL schema (Supabase / Netlify DB / any Postgres)
--- Run via /admin/settings "Initialize & Seed Database" or psql
+-- Heat Press Studio (Sidi Bel Abbès) — Neon PostgreSQL schema
+-- Safe to run multiple times. Each statement ends with a semicolon at end of line.
 
 CREATE TABLE IF NOT EXISTS store_settings (
   id INTEGER PRIMARY KEY DEFAULT 1,
-  store_name_ar VARCHAR(255) DEFAULT 'ستوديو الطباعة الحرارية - سيدي بلعباس',
-  store_name_fr VARCHAR(255) DEFAULT 'Studio d''impression thermique - Sidi Bel Abbès',
-  location_ar VARCHAR(255) DEFAULT 'سيدي بلعباس، الجزائر',
-  location_fr VARCHAR(255) DEFAULT 'Sidi Bel Abbès, Algérie',
-  phone VARCHAR(30) DEFAULT '0674473811',
-  whatsapp VARCHAR(30) DEFAULT '0674473811',
-  owner_email VARCHAR(255) DEFAULT 'ahmedbousahla@gmail.com',
-  admin_notification_email VARCHAR(255) DEFAULT 'ahmedbousahla@gmail.com',
-  payment_method_ar VARCHAR(255) DEFAULT 'الدفع عند الاستلام فقط (COD)',
-  payment_method_fr VARCHAR(255) DEFAULT 'Paiement à la livraison uniquement (COD)',
-  currency_ar VARCHAR(10) DEFAULT 'دج',
-  currency_fr VARCHAR(10) DEFAULT 'DA',
-  logo_url TEXT DEFAULT '',
-  hero_title_ar TEXT DEFAULT 'اطبع فكرتك… واهديها لمن تحب',
-  hero_title_fr TEXT DEFAULT 'Imprimez votre idée… offrez-la avec style',
-  hero_sub_ar TEXT DEFAULT 'مكبس حراري 5 في 1 لطباعة الأكواب، التيشيرتات، الكاسكيطات والمزيد. ارفع شعارك، اختر منتجك، واطلب الآن والدفع عند الاستلام.',
-  hero_sub_fr TEXT DEFAULT 'Presse thermique 5-en-1 pour mugs, t-shirts, casquettes et plus. Téléchargez votre logo, choisissez votre produit et commandez en COD.',
-  about_ar TEXT DEFAULT 'ورشة محلية في سيدي بلعباس متخصصة في الطباعة الحرارية بجودة عالية. نساعد الأفراد، الفرق، والمحال التجارية على تحويل أفكارهم إلى منتجات مطبوعة مميزة.',
-  about_fr TEXT DEFAULT 'Atelier local à Sidi Bel Abbès spécialisé dans l''impression thermique de qualité. Nous aidons les particuliers, les équipes et les commerces à transformer leurs idées en produits imprimés.',
-  facebook_url TEXT DEFAULT '',
-  instagram_url TEXT DEFAULT '',
-  tiktok_url TEXT DEFAULT '',
-  cloudinary_cloud_name VARCHAR(255) DEFAULT '',
-  cloudinary_upload_preset VARCHAR(255) DEFAULT '',
-  discord_webhook_url TEXT DEFAULT '',
-  smtp_host VARCHAR(255) DEFAULT 'smtp.gmail.com',
-  smtp_port INTEGER DEFAULT 587,
-  smtp_user VARCHAR(255) DEFAULT '',
-  smtp_pass VARCHAR(255) DEFAULT '',
-  smtp_from_email VARCHAR(255) DEFAULT '',
-  smtp_secure BOOLEAN DEFAULT FALSE,
-  updated_at TIMESTAMPTZ DEFAULT NOW()
-);
-
-CREATE TABLE IF NOT EXISTS wilayas (
-  id SERIAL PRIMARY KEY,
-  code VARCHAR(2) UNIQUE NOT NULL,
-  name_ar VARCHAR(100) NOT NULL,
-  name_fr VARCHAR(100) NOT NULL,
-  delivery_home INTEGER NOT NULL DEFAULT 800,
-  delivery_desk INTEGER NOT NULL DEFAULT 500,
-  is_active BOOLEAN DEFAULT TRUE
-);
-
-CREATE TABLE IF NOT EXISTS categories (
-  id SERIAL PRIMARY KEY,
-  slug VARCHAR(100) UNIQUE NOT NULL,
-  name_ar VARCHAR(150) NOT NULL,
-  name_fr VARCHAR(150) NOT NULL,
-  sort_order INTEGER DEFAULT 0
+  store_name_ar VARCHAR(200) DEFAULT 'ستوديو الطباعة الحرارية - سيدي بلعباس',
+  store_name_fr VARCHAR(200) DEFAULT 'Studio Impression Thermique - Sidi Bel Abbès',
+  city_ar VARCHAR(200) DEFAULT 'سيدي بلعباس، الجزائر',
+  city_fr VARCHAR(200) DEFAULT 'Sidi Bel Abbès, Algérie',
+  phone_number VARCHAR(30) DEFAULT '0674473811',
+  whatsapp_number VARCHAR(30) DEFAULT '213674473811',
+  owner_email VARCHAR(200) DEFAULT 'ahmedbousahla@gmail.com',
+  discord_webhook_url TEXT,
+  discord_enabled BOOLEAN DEFAULT true,
+  smtp_host VARCHAR(200) DEFAULT 'smtp.gmail.com',
+  smtp_port INTEGER DEFAULT 465,
+  smtp_user VARCHAR(200) DEFAULT 'ahmedbousahla@gmail.com',
+  smtp_pass VARCHAR(500),
+  smtp_from_email VARCHAR(200) DEFAULT 'ahmedbousahla@gmail.com',
+  admin_notification_email VARCHAR(200) DEFAULT 'ahmedbousahla@gmail.com',
+  smtp_enabled BOOLEAN DEFAULT true,
+  free_shipping_threshold_dzd INTEGER DEFAULT 10000,
+  updated_at TIMESTAMP DEFAULT NOW(),
+  CONSTRAINT store_settings_singleton CHECK (id = 1)
 );
 
 CREATE TABLE IF NOT EXISTS products (
   id SERIAL PRIMARY KEY,
-  slug VARCHAR(150) UNIQUE NOT NULL,
-  name_ar VARCHAR(200) NOT NULL,
-  name_fr VARCHAR(200) NOT NULL,
-  description_ar TEXT DEFAULT '',
-  description_fr TEXT DEFAULT '',
-  category_slug VARCHAR(100) DEFAULT 'personal',
-  base_price INTEGER NOT NULL,
-  pack5_price INTEGER NOT NULL,
-  production_cost INTEGER NOT NULL DEFAULT 0,
-  image_url TEXT DEFAULT '',
-  mockup_type VARCHAR(50) DEFAULT 'mug',
-  colors JSONB DEFAULT '["#ffffff","#000000","#1e3a8a","#dc2626"]'::jsonb,
-  sizes JSONB DEFAULT '["Standard"]'::jsonb,
-  allow_logo BOOLEAN DEFAULT TRUE,
-  allow_text BOOLEAN DEFAULT TRUE,
-  is_active BOOLEAN DEFAULT TRUE,
+  slug VARCHAR(80) UNIQUE NOT NULL,
+  name_ar VARCHAR(160) NOT NULL,
+  name_fr VARCHAR(160) NOT NULL,
+  description_ar TEXT,
+  description_fr TEXT,
+  category VARCHAR(40) DEFAULT 'apparel',
+  single_price_dzd INTEGER NOT NULL,
+  pack5_price_dzd INTEGER NOT NULL,
+  production_cost_dzd INTEGER NOT NULL DEFAULT 0,
+  available_colors JSONB DEFAULT '[]'::jsonb,
+  available_sizes JSONB DEFAULT '[]'::jsonb,
+  image_url TEXT,
+  is_active BOOLEAN DEFAULT true,
   sort_order INTEGER DEFAULT 0,
-  created_at TIMESTAMPTZ DEFAULT NOW()
+  created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE IF NOT EXISTS promo_collections (
+CREATE TABLE IF NOT EXISTS promotions (
   id SERIAL PRIMARY KEY,
-  title_ar VARCHAR(255) NOT NULL,
-  title_fr VARCHAR(255) NOT NULL,
-  description_ar TEXT DEFAULT '',
-  description_fr TEXT DEFAULT '',
-  product_slug VARCHAR(150) REFERENCES products(slug) ON DELETE SET NULL,
-  min_qty INTEGER NOT NULL DEFAULT 5,
-  original_total INTEGER NOT NULL,
-  promo_total INTEGER NOT NULL,
-  badge_ar VARCHAR(100) DEFAULT 'عرض خاص',
-  badge_fr VARCHAR(100) DEFAULT 'Offre spéciale',
-  image_url TEXT DEFAULT '',
-  is_active BOOLEAN DEFAULT TRUE,
-  sort_order INTEGER DEFAULT 0,
-  created_at TIMESTAMPTZ DEFAULT NOW()
+  title_ar VARCHAR(200) NOT NULL,
+  title_fr VARCHAR(200) NOT NULL,
+  badge_ar VARCHAR(80),
+  badge_fr VARCHAR(80),
+  original_total_dzd INTEGER NOT NULL DEFAULT 0,
+  promo_price_dzd INTEGER NOT NULL,
+  discount_percentage INTEGER NOT NULL DEFAULT 0,
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS promotion_items (
+  id SERIAL PRIMARY KEY,
+  promotion_id INTEGER NOT NULL REFERENCES promotions(id) ON DELETE CASCADE,
+  product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  quantity INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS design_templates (
+  id SERIAL PRIMARY KEY,
+  title_ar VARCHAR(200) NOT NULL,
+  title_fr VARCHAR(200) NOT NULL,
+  niche_category VARCHAR(40) NOT NULL,
+  preview_image_url TEXT,
+  product_slug VARCHAR(80),
+  is_active BOOLEAN DEFAULT true
+);
+
+CREATE TABLE IF NOT EXISTS videos (
+  id SERIAL PRIMARY KEY,
+  title_ar VARCHAR(200) NOT NULL,
+  title_fr VARCHAR(200) NOT NULL,
+  video_url TEXT NOT NULL,
+  thumbnail_url TEXT,
+  platform VARCHAR(20) NOT NULL DEFAULT 'youtube',
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMP DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS orders (
   id SERIAL PRIMARY KEY,
-  order_code VARCHAR(30) UNIQUE NOT NULL,
-  customer_name VARCHAR(200) NOT NULL,
-  phone VARCHAR(30) NOT NULL,
-  email VARCHAR(255) DEFAULT '',
-  wilaya_code VARCHAR(2) NOT NULL,
+  order_code VARCHAR(20) UNIQUE NOT NULL,
+  customer_name VARCHAR(160) NOT NULL,
+  phone VARCHAR(20) NOT NULL,
+  wilaya_code INTEGER NOT NULL,
   wilaya_name VARCHAR(100) NOT NULL,
-  commune VARCHAR(150) NOT NULL,
-  delivery_type VARCHAR(20) NOT NULL DEFAULT 'home',
-  address TEXT DEFAULT '',
-  notes TEXT DEFAULT '',
-  subtotal INTEGER NOT NULL DEFAULT 0,
-  discount INTEGER NOT NULL DEFAULT 0,
-  delivery_fee INTEGER NOT NULL DEFAULT 0,
-  total INTEGER NOT NULL DEFAULT 0,
-  status VARCHAR(30) NOT NULL DEFAULT 'pending',
-  created_at TIMESTAMPTZ DEFAULT NOW()
+  commune VARCHAR(120) NOT NULL,
+  address TEXT,
+  delivery_type VARCHAR(10) NOT NULL DEFAULT 'home',
+  notes TEXT,
+  subtotal_dzd INTEGER NOT NULL DEFAULT 0,
+  discount_dzd INTEGER NOT NULL DEFAULT 0,
+  delivery_fee_dzd INTEGER NOT NULL DEFAULT 0,
+  total_dzd INTEGER NOT NULL DEFAULT 0,
+  production_cost_dzd INTEGER NOT NULL DEFAULT 0,
+  status VARCHAR(20) NOT NULL DEFAULT 'pending',
+  lang VARCHAR(2) DEFAULT 'ar',
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS order_items (
   id SERIAL PRIMARY KEY,
   order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
-  product_id INTEGER REFERENCES products(id) ON DELETE SET NULL,
-  product_name_ar VARCHAR(200) NOT NULL,
-  product_name_fr VARCHAR(200) NOT NULL,
+  product_id INTEGER,
+  promotion_id INTEGER,
+  item_name_ar VARCHAR(200) NOT NULL,
+  item_name_fr VARCHAR(200) NOT NULL,
+  color VARCHAR(80),
+  size VARCHAR(80),
+  custom_text TEXT,
+  logo_url TEXT,
   quantity INTEGER NOT NULL DEFAULT 1,
-  unit_price INTEGER NOT NULL,
-  line_total INTEGER NOT NULL,
-  color VARCHAR(50) DEFAULT '',
-  size VARCHAR(50) DEFAULT '',
-  custom_text TEXT DEFAULT '',
-  logo_url TEXT DEFAULT '',
-  mockup_snapshot TEXT DEFAULT '',
-  production_cost INTEGER NOT NULL DEFAULT 0
+  unit_price_dzd INTEGER NOT NULL DEFAULT 0,
+  line_total_dzd INTEGER NOT NULL DEFAULT 0,
+  unit_cost_dzd INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS contact_messages (
   id SERIAL PRIMARY KEY,
-  name VARCHAR(200) NOT NULL,
-  phone VARCHAR(30) NOT NULL,
-  email VARCHAR(255) DEFAULT '',
-  subject VARCHAR(255) DEFAULT '',
+  name VARCHAR(160) NOT NULL,
+  phone VARCHAR(20) NOT NULL,
+  email VARCHAR(200),
+  subject VARCHAR(200),
   message TEXT NOT NULL,
-  status VARCHAR(20) DEFAULT 'new',
-  created_at TIMESTAMPTZ DEFAULT NOW()
+  is_read BOOLEAN DEFAULT false,
+  created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS idx_orders_code ON orders(order_code);
-CREATE INDEX IF NOT EXISTS idx_orders_phone ON orders(phone);
-CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
-CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_id);
-CREATE INDEX IF NOT EXISTS idx_products_active ON products(is_active);
-CREATE INDEX IF NOT EXISTS idx_messages_status ON contact_messages(status);
+CREATE INDEX IF NOT EXISTS orders_code_phone_idx ON orders (order_code, phone);
 
-CREATE TABLE IF NOT EXISTS videos (
-  id SERIAL PRIMARY KEY,
-  title_ar VARCHAR(255) NOT NULL,
-  title_fr VARCHAR(255) NOT NULL,
-  url TEXT NOT NULL,
-  kind VARCHAR(20) DEFAULT 'link',
-  is_active BOOLEAN DEFAULT TRUE,
-  sort_order INTEGER DEFAULT 0,
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);
+CREATE INDEX IF NOT EXISTS orders_status_idx ON orders (status, created_at DESC);
 
+CREATE INDEX IF NOT EXISTS order_items_order_idx ON order_items (order_id);

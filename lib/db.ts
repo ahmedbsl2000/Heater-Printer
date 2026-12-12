@@ -1,4 +1,4 @@
-import { neon } from '@neondatabase/serverless'
+import postgres from 'postgres'
 
 const url = process.env.DATABASE_URL
 
@@ -8,4 +8,12 @@ if (!url) {
   )
 }
 
-export const sql = neon(url ?? 'postgresql://missing:missing@localhost/missing')
+// Use the Supabase pooler address (port 6543) in DATABASE_URL.
+// The transaction pooler does not allow prepared statements, so prepare is off.
+export const sql = postgres(url ?? 'postgresql://missing:missing@localhost/missing', {
+  prepare: false,
+  ssl: 'require',
+  max: 1,
+  idle_timeout: 20,
+  connect_timeout: 10,
+})

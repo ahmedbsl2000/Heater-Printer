@@ -70,7 +70,7 @@ export const getProducts = cache(async (includeInactive = false): Promise<Produc
     const rows = includeInactive
       ? await sql`SELECT * FROM products ORDER BY sort_order, id`
       : await sql`SELECT * FROM products WHERE is_active ORDER BY sort_order, id`
-    return rows as Product[]
+    return rows as unknown as Product[]
   } catch (error) {
     console.error('getProducts failed', error)
     return []
@@ -106,7 +106,7 @@ export const getPromotions = cache(async (includeInactive = false): Promise<Prom
       WHERE ${includeInactive} OR p.is_active
       GROUP BY p.id
       ORDER BY p.id`
-    return rows as Promotion[]
+    return rows as unknown as Promotion[]
   } catch (error) {
     console.error('getPromotions failed', error)
     return []
@@ -116,7 +116,7 @@ export const getPromotions = cache(async (includeInactive = false): Promise<Prom
 export const getTemplates = cache(async (includeInactive = false): Promise<DesignTemplate[]> => {
   try {
     const rows = await sql`SELECT * FROM design_templates WHERE ${includeInactive} OR is_active ORDER BY id`
-    return rows as DesignTemplate[]
+    return rows as unknown as DesignTemplate[]
   } catch (error) {
     console.error('getTemplates failed', error)
     return []
@@ -126,7 +126,7 @@ export const getTemplates = cache(async (includeInactive = false): Promise<Desig
 export const getVideos = cache(async (includeInactive = false): Promise<Video[]> => {
   try {
     const rows = await sql`SELECT * FROM videos WHERE ${includeInactive} OR is_active ORDER BY created_at DESC`
-    return rows as Video[]
+    return rows as unknown as Video[]
   } catch (error) {
     console.error('getVideos failed', error)
     return []

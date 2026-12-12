@@ -7,7 +7,7 @@ const nextConfig = {
     formats: ['image/avif', 'image/webp'],
     remotePatterns: [{ protocol: 'https', hostname: '*.public.blob.vercel-storage.com' }],
   },
-  serverExternalPackages: ['nodemailer'],
+  serverExternalPackages: ['nodemailer', 'postgres'],
   async headers() {
     return [
       {

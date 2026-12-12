@@ -138,10 +138,10 @@ export async function notifyNewOrder(orderId: number) {
     const order = orderRows[0] as Order | undefined
     if (!order) return
     const [discord, email] = await Promise.all([
-      sendDiscord(settings, orderEmbed(order, items as OrderItem[])),
+      sendDiscord(settings, orderEmbed(order, items as unknown as OrderItem[])),
       sendEmail(settings, {
         subject: `طلبية جديدة #${order.order_code} — ${formatNumber(order.total_dzd)} دج`,
-        html: orderEmailHtml(order, items as OrderItem[], settings),
+        html: orderEmailHtml(order, items as unknown as OrderItem[], settings),
       }),
     ])
     if (!discord.ok) console.warn('Order Discord notification skipped:', discord.error)

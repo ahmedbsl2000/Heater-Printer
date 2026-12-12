@@ -1,4 +1,4 @@
--- Heat Press Studio (Sidi Bel Abbès) — Neon PostgreSQL schema
+-- Heat Press Studio (Sidi Bel Abbès) — PostgreSQL schema (Supabase)
 -- Safe to run multiple times. Each statement ends with a semicolon at end of line.
 
 CREATE TABLE IF NOT EXISTS store_settings (

@@ -20,7 +20,7 @@ export async function initializeDatabase() {
   for (const file of ['schema.sql', 'seed.sql']) {
     const text = await readFile(join(process.cwd(), 'db', file), 'utf8')
     for (const statement of splitStatements(text)) {
-      await sql.query(statement)
+      await sql.unsafe(statement)
       applied++
     }
   }

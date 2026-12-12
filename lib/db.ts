@@ -9,9 +9,11 @@ if (!url) {
 }
 
 // Use the Supabase pooler address (port 6543) in DATABASE_URL.
-// The transaction pooler does not allow prepared statements, so prepare is off.
+// prepare: false -- the transaction pooler does not allow prepared statements.
+// max_pipeline: 1 -- the pooler hangs when several queries go out at once.
 export const sql = postgres(url ?? 'postgresql://missing:missing@localhost/missing', {
   prepare: false,
+  max_pipeline: 1,
   ssl: 'require',
   max: 1,
   idle_timeout: 20,

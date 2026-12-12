@@ -12,7 +12,7 @@ if (!url) {
   process.exit(1)
 }
 
-const sql = postgres(url, { prepare: false, ssl: 'require', max: 1 })
+const sql = postgres(url, { prepare: false, max_pipeline: 1, ssl: 'require', max: 1 })
 
 function splitStatements(text) {
   return text

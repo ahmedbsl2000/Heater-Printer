@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Admin — HeatPrint DZ</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff5b1a'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='900' font-size='32' text-anchor='middle' fill='%23111'%3EHP%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin-body">
+
+  <!-- LOGIN -->
+  <section class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <a href="/" class="admin-brand"><span class="logo-mark">HP</span><strong>Espace admin</strong></a>
+      <h1>Connexion</h1>
+      <p class="muted">Gérez les demandes, les tarifs, le contenu, le webhook Discord et les emails.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginPassword">Mot de passe</label>
+          <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Votre mot de passe" required>
+        </div>
+        <button class="btn btn-primary btn-block btn-lg" type="submit" id="loginBtn">Se connecter</button>
+        <p class="form-status" id="loginStatus" role="alert"></p>
+      </form>
+      <p class="login-hint">Mot de passe par défaut : <code>admin123</code> (à changer dans Paramètres).</p>
+      <a href="/" class="back-link">← Retour au site</a>
+    </div>
+  </section>
+
+  <!-- APP -->
+  <div class="admin-app" id="adminApp" hidden>
+    <aside class="admin-sidebar">
+      <a href="/" class="admin-brand"><span class="logo-mark">HP</span><strong id="adminBrand">HeatPrint</strong></a>
+      <nav class="admin-nav" id="adminNav">
+        <button class="active" data-tab="dash"><span>📊</span> Tableau de bord</button>
+        <button data-tab="requests"><span>📥</span> Demandes <b class="count-pill" id="newCount">0</b></button>
+        <button data-tab="content"><span>🎨</span> Contenu & tarifs</button>
+        <button data-tab="settings"><span>⚙️</span> Paramètres</button>
+      </nav>
+      <div class="sidebar-foot">
+        <a href="/" target="_blank" rel="noopener">Voir le site ↗</a>
+        <button id="logoutBtn">Déconnexion</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <div class="offline-banner" id="offlineBanner" hidden>
+        ⚠️ Backend Netlify non détecté (mode local). Les demandes envoyées depuis ce navigateur s'affichent ici. Déployez sur Netlify pour activer la base de données, Discord et les emails.
+      </div>
+
+      <!-- DASHBOARD -->
+      <section class="admin-tab active" id="tab-dash">
+        <header class="tab-head">
+          <div><h1>Tableau de bord</h1><p class="muted">Vue d'ensemble de votre activité.</p></div>
+          <button class="btn btn-outline" id="refreshBtn">↻ Actualiser</button>
+        </header>
+        <div class="stats-grid">
+          <div class="stat-card"><small>Total demandes</small><strong id="statTotal">0</strong></div>
+          <div class="stat-card accent"><small>Nouvelles</small><strong id="statNew">0</strong></div>
+          <div class="stat-card"><small>En cours</small><strong id="statProgress">0</strong></div>
+          <div class="stat-card"><small>Terminées</small><strong id="statDone">0</strong></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Dernières demandes</h2><button class="link-btn" data-goto="requests">Tout voir →</button></div>
+          <div id="recentList" class="recent-list"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>État des notifications</h2></div>
+          <div class="notif-grid">
+            <div class="notif-item"><span class="notif-dot" id="dotDiscord"></span><div><strong>Webhook Discord</strong><small id="discordState">Vérification…</small></div><button class="btn btn-sm btn-outline" id="quickDiscordTest">Tester</button></div>
+            <div class="notif-item"><span class="notif-dot" id="dotEmail"></span><div><strong>Email (Gmail / Resend / Brevo)</strong><small id="emailState">Vérification…</small></div><button class="btn btn-sm btn-outline" id="quickEmailTest">Tester</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- REQUESTS -->
+      <section class="admin-tab" id="tab-requests">
+        <header class="tab-head">
+          <div><h1>Demandes</h1><p class="muted">Toutes les demandes de devis envoyées depuis le site.</p></div>
+          <button class="btn btn-outline" id="refreshBtn2">↻ Actualiser</button>
+        </header>
+        <div class="toolbar">
+          <input type="search" id="searchInput" placeholder="Rechercher un nom, téléphone, référence…">
+          <select id="statusFilter">
+            <option value="">Tous les statuts</option>
+            <option value="nouveau">Nouveau</option>
+            <option value="en cours">En cours</option>
+            <option value="repondu">Répondu</option>
+            <option value="termine">Terminé</option>
+            <option value="annule">Annulé</option>
+          </select>
+        </div>
+        <div id="requestsList" class="requests-list"></div>
+      </section>
+
+      <!-- CONTENT -->
+      <section class="admin-tab" id="tab-content">
+        <header class="tab-head">
+          <div><h1>Contenu & tarifs</h1><p class="muted">Modifiez les textes, les services et les prix affichés sur le site.</p></div>
+          <button class="btn btn-primary" id="saveContentBtn">Enregistrer</button>
+        </header>
+        <div class="form-status" id="contentStatus"></div>
+
+        <div class="panel">
+          <h2>Identité & page d'accueil</h2>
+          <div class="form-row">
+            <div class="field"><label>Nom du site</label><input id="s-siteName" type="text"></div>
+            <div class="field"><label>Slogan</label><input id="s-tagline" type="text"></div>
+          </div>
+          <div class="field"><label>Titre principal (hero)</label><input id="s-heroTitle" type="text"></div>
+          <div class="field"><label>Texte d'accueil</label><textarea id="s-heroText" rows="3"></textarea></div>
+          <div class="field"><label>Texte du pied de page</label><input id="s-footerText" type="text"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Coordonnées</h2>
+          <div class="form-row three">
+            <div class="field"><label>Téléphone</label><input id="s-phone" type="text"></div>
+            <div class="field"><label>WhatsApp (chiffres, ex 213550000000)</label><input id="s-whatsapp" type="text"></div>
+            <div class="field"><label>Email affiché</label><input id="s-email" type="email"></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Adresse</label><input id="s-address" type="text"></div>
+            <div class="field"><label>Horaires</label><input id="s-hours" type="text"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Services</h2><button class="btn btn-sm btn-outline" id="addService">+ Ajouter un service</button></div>
+          <div id="servicesEditor" class="editor-list"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Tarifs</h2><button class="btn btn-sm btn-outline" id="addPlan">+ Ajouter une offre</button></div>
+          <div id="pricingEditor" class="editor-list"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Offre Entreprise</h2>
+          <div class="field"><label>Titre</label><input id="s-enterpriseTitle" type="text"></div>
+          <div class="field"><label>Texte</label><textarea id="s-enterpriseText" rows="2"></textarea></div>
+          <div class="field"><label>Avantages (un par ligne)</label><textarea id="s-enterpriseFeatures" rows="5"></textarea></div>
+          <div class="panel-head"><h3>Prix dégressifs</h3><button class="btn btn-sm btn-outline" id="addTier">+ Ajouter un palier</button></div>
+          <div id="tiersEditor" class="editor-list"></div>
+          <button class="btn btn-primary" id="saveContentBtn2">Enregistrer les modifications</button>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="admin-tab" id="tab-settings">
+        <header class="tab-head">
+          <div><h1>Paramètres</h1><p class="muted">Notifications Discord et email, sécurité.</p></div>
+        </header>
+        <div class="form-status" id="settingsStatus"></div>
+
+        <div class="panel">
+          <h2>Webhook Discord</h2>
+          <p class="muted small">Discord → Paramètres du salon → Intégrations → Webhooks → Nouveau webhook → Copier l'URL. Collez-la ici. Sans webhook, le site fonctionne normalement (les demandes restent visibles dans l'admin).</p>
+          <div class="field"><label>URL du webhook</label><input id="s-discordWebhook" type="url" placeholder="https://discord.com/api/webhooks/..."></div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="saveSettingsBtn">Enregistrer</button>
+            <button class="btn btn-outline" id="testDiscordBtn">Tester le webhook</button>
+            <button class="btn btn-outline" id="clearDiscordBtn">Supprimer le webhook</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Email de notification</h2>
+          <p class="muted small">Recevez chaque demande par email. Configurez <b>GMAIL_USER + GMAIL_APP_PASSWORD</b> (Gmail gratuit), <b>RESEND_API_KEY</b> (3 000 emails/mois gratuits) ou <b>BREVO_API_KEY</b> (300 emails/jour gratuits) dans les variables d'environnement Netlify.</p>
+          <div class="field"><label>Email qui reçoit les demandes</label><input id="s-notifyEmail" type="email" placeholder="vous@exemple.com"></div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="saveSettingsBtn2">Enregistrer</button>
+            <button class="btn btn-outline" id="testEmailBtn">Envoyer un email de test</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Changer le mot de passe admin</h2>
+          <div class="form-row">
+            <div class="field"><label>Mot de passe actuel</label><input id="pwCurrent" type="password" autocomplete="current-password"></div>
+            <div class="field"><label>Nouveau mot de passe (6 caractères min.)</label><input id="pwNext" type="password" autocomplete="new-password"></div>
+          </div>
+          <button class="btn btn-primary" id="changePwBtn">Mettre à jour le mot de passe</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- REQUEST MODAL -->
+  <div class="modal" id="requestModal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Détail de la demande">
+      <button class="modal-close" data-close-modal aria-label="Fermer">×</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>

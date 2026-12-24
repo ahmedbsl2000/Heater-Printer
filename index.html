@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HeatPrint DZ — Impression & personnalisation sur mesure</title>
+  <meta name="description" content="T-shirts, mugs, cadeaux personnalisés et objets publicitaires en Algérie. Envoyez votre demande avec votre image ou PDF : devis gratuit en 24h.">
+  <meta property="og:title" content="HeatPrint DZ — Impression & personnalisation sur mesure">
+  <meta property="og:description" content="Devis gratuit en 24h. T-shirts, mugs, cadeaux et packs entreprise.">
+  <meta property="og:image" content="/assets/hero.jpg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff5b1a'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='900' font-size='32' text-anchor='middle' fill='%23111'%3EHP%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header" id="header">
+    <div class="container nav-wrap">
+      <a href="#top" class="logo" aria-label="Accueil">
+        <span class="logo-mark">HP</span>
+        <span class="logo-text"><strong id="brandName">HeatPrint DZ</strong><small id="brandTagline">Atelier de personnalisation</small></span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Navigation principale">
+        <a href="#services">Services</a>
+        <a href="#catalogue">Catalogue</a>
+        <a href="#process">Comment ça marche</a>
+        <a href="#tarifs">Tarifs</a>
+        <a href="#entreprise">Entreprises</a>
+        <a href="#faq">FAQ</a>
+        <a href="#devis" class="btn btn-primary nav-cta">Demander un devis</a>
+      </nav>
+      <button class="nav-toggle" id="navToggle" aria-label="Ouvrir le menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-glow"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="badge"><span class="dot"></span> Devis gratuit en 24h · Livraison 58 wilayas</span>
+          <h1 id="heroTitle">Transformez vos idées en objets imprimés.</h1>
+          <p class="lead" id="heroText">T-shirts, mugs, tote bags, cadeaux personnalisés et objets publicitaires pour les entreprises. Envoyez votre demande avec votre image ou votre PDF : devis gratuit en 24h.</p>
+          <div class="hero-actions">
+            <a href="#devis" class="btn btn-primary btn-lg">Demander un devis gratuit <span aria-hidden="true">→</span></a>
+            <a href="#catalogue" class="btn btn-ghost btn-lg">Voir le catalogue</a>
+          </div>
+          <ul class="hero-points">
+            <li>✓ Dès 1 pièce</li>
+            <li>✓ Design offert sur les packs</li>
+            <li>✓ Paiement à la livraison</li>
+          </ul>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-img-wrap">
+            <img src="/assets/hero.jpg" alt="Presse à chaud imprimant un t-shirt personnalisé" class="hero-img" width="1392" height="752">
+          </div>
+          <div class="float-card fc-1">
+            <span class="fc-icon">⚡</span>
+            <div><strong>48h</strong><small>Délai express</small></div>
+          </div>
+          <div class="float-card fc-2">
+            <span class="fc-icon">🎨</span>
+            <div><strong>20 000+</strong><small>Designs prêts à imprimer</small></div>
+          </div>
+          <div class="float-card fc-3">
+            <span class="fc-icon">📎</span>
+            <div><strong>Image ou PDF</strong><small>Envoyez votre fichier</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>T-shirts</span><span>✦</span><span>Mugs</span><span>✦</span><span>Goodies entreprise</span><span>✦</span><span>Casquettes</span><span>✦</span><span>Cadeaux personnalisés</span><span>✦</span><span>Sweats</span><span>✦</span><span>Tote bags</span><span>✦</span><span>Cadeaux de mariage</span><span>✦</span>
+        <span>T-shirts</span><span>✦</span><span>Mugs</span><span>✦</span><span>Goodies entreprise</span><span>✦</span><span>Casquettes</span><span>✦</span><span>Cadeaux personnalisés</span><span>✦</span><span>Sweats</span><span>✦</span><span>Tote bags</span><span>✦</span><span>Cadeaux de mariage</span><span>✦</span>
+      </div>
+    </div>
+
+    <!-- SERVICES -->
+    <section class="section" id="services">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Nos services</span>
+          <h2>Tout ce que nous pouvons imprimer pour vous</h2>
+          <p>Une seule adresse pour vos textiles, mugs, cadeaux et objets publicitaires.</p>
+        </div>
+        <div class="services-grid" id="servicesGrid"><!-- injecté par JS --></div>
+      </div>
+    </section>
+
+    <!-- CATALOGUE -->
+    <section class="section section-alt" id="catalogue">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Catalogue & designs</span>
+          <h2>20 000+ designs prêts à imprimer, ou votre propre création</h2>
+          <p>Choisissez un design dans notre bibliothèque, ou envoyez votre logo, votre image ou votre PDF. Nous préparons la maquette avant impression.</p>
+        </div>
+        <div class="showcase-grid reveal">
+          <figure class="showcase-item wide"><img src="/assets/products.jpg" alt="Produits personnalisés : t-shirt, mug, tote bag" loading="lazy"></figure>
+          <figure class="showcase-item"><img src="/assets/showcase/d1.jpg" alt="Design t-shirt premium" loading="lazy"></figure>
+          <figure class="showcase-item"><img src="/assets/showcase/d2.jpg" alt="Design t-shirt premium" loading="lazy"></figure>
+          <figure class="showcase-item"><img src="/assets/showcase/d7.png" alt="Design été pour t-shirt" loading="lazy"></figure>
+          <figure class="showcase-item"><img src="/assets/showcase/d8.png" alt="Design été pour t-shirt" loading="lazy"></figure>
+          <figure class="showcase-item"><img src="/assets/showcase/d9.png" alt="Design été pour t-shirt" loading="lazy"></figure>
+          <figure class="showcase-item"><img src="/assets/showcase/d10.png" alt="Design pour mug" loading="lazy"></figure>
+        </div>
+        <div class="catalogue-cta reveal">
+          <div>
+            <h3>Vous avez déjà un visuel ?</h3>
+            <p>Envoyez-le directement dans le formulaire de devis (image ou PDF, jusqu'à 5 fichiers).</p>
+          </div>
+          <a href="#devis" class="btn btn-dark">Envoyer mon fichier</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROCESS -->
+    <section class="section" id="process">
+      <div class="container process-grid">
+        <div class="process-visual reveal">
+          <img src="/assets/atelier.jpg" alt="Atelier d'impression thermique" loading="lazy">
+          <div class="process-badge">
+            <strong>24h</strong>
+            <span>pour recevoir votre devis</span>
+          </div>
+        </div>
+        <div class="process-copy">
+          <span class="eyebrow">Comment ça marche</span>
+          <h2>De votre idée à votre objet, en 4 étapes</h2>
+          <ol class="steps">
+            <li class="reveal"><span class="step-num">01</span><div><h3>Envoyez votre demande</h3><p>Remplissez le formulaire et joignez votre image, votre logo ou votre PDF.</p></div></li>
+            <li class="reveal"><span class="step-num">02</span><div><h3>Recevez votre devis gratuit</h3><p>Nous vérifions le fichier et vous répondons sous 24h avec le prix et le délai.</p></div></li>
+            <li class="reveal"><span class="step-num">03</span><div><h3>Validation de la maquette</h3><p>Vous approuvez le rendu final avant l'impression. Aucune surprise.</p></div></li>
+            <li class="reveal"><span class="step-num">04</span><div><h3>Impression & livraison</h3><p>Production soignée, retrait à l'atelier ou livraison dans les 58 wilayas.</p></div></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section class="section section-dark" id="tarifs">
+      <div class="container">
+        <div class="section-head reveal light">
+          <span class="eyebrow">Tarifs</span>
+          <h2>Des prix clairs, pour les particuliers et les entreprises</h2>
+          <p>Tous nos prix incluent l'impression. Le design est offert sur les packs Pro et Entreprise.</p>
+        </div>
+        <div class="pricing-grid" id="pricingGrid"><!-- injecté par JS --></div>
+        <p class="pricing-note reveal">Besoin d'un volume important ou d'un projet spécial ? <a href="#entreprise">Voir l'offre Entreprise</a> ou <a href="#devis">demandez un devis personnalisé</a>.</p>
+      </div>
+    </section>
+
+    <!-- ENTREPRISE -->
+    <section class="section" id="entreprise">
+      <div class="container">
+        <div class="enterprise-card reveal">
+          <div class="enterprise-main">
+            <span class="eyebrow">Offre Entreprise</span>
+            <h2 id="enterpriseTitle">Une offre Entreprise, pensée pour vos volumes</h2>
+            <p id="enterpriseText">Équipez vos collaborateurs, vos clients et vos événements. Nous gérons le stock, les tailles, les maquettes et les livraisons pour vous.</p>
+            <ul class="enterprise-features" id="enterpriseFeatures"></ul>
+            <div class="enterprise-actions">
+              <a href="#devis" class="btn btn-primary btn-lg" data-fill-type="Entreprise">Demander une offre Entreprise</a>
+              <a href="#devis" class="btn btn-outline btn-lg">Parler à un conseiller</a>
+            </div>
+          </div>
+          <div class="enterprise-side">
+            <h3>Prix dégressifs par volume</h3>
+            <ul class="tiers" id="enterpriseTiers"></ul>
+            <div class="enterprise-price">
+              <small>À partir de</small>
+              <strong>24 900 <span>DA</span></strong>
+              <span>pour un pack entreprise de 50 pièces</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section section-alt" id="faq">
+      <div class="container narrow">
+        <div class="section-head reveal">
+          <span class="eyebrow">FAQ</span>
+          <h2>Questions fréquentes</h2>
+        </div>
+        <div class="faq-list reveal">
+          <details open><summary>Quels fichiers puis-je envoyer ?</summary><p>Une image (JPG, PNG, WEBP) ou un PDF. Pour un meilleur résultat, envoyez un fichier de bonne qualité (300 DPI si possible). Vous pouvez joindre jusqu'à 5 fichiers dans le formulaire.</p></details>
+          <details><summary>Quel est le délai de production ?</summary><p>Le devis arrive sous 24h ouvrées. La production prend ensuite 48h à 72h selon la quantité. Un délai express est possible sur demande.</p></details>
+          <details><summary>Puis-je commander une seule pièce ?</summary><p>Oui. Le pack Essentiel commence à 1 pièce. Les prix baissent avec la quantité.</p></details>
+          <details><summary>Livrez-vous partout en Algérie ?</summary><p>Oui, nous livrons dans les 58 wilayas. Le retrait à l'atelier est aussi possible.</p></details>
+          <details><summary>Comment se passe le paiement ?</summary><p>Paiement à la livraison pour les particuliers. Virement ou facture pour les entreprises.</p></details>
+          <details><summary>Travaillez-vous avec les entreprises ?</summary><p>Oui : goodies, tenues de travail, objets publicitaires, événements. Vous aurez un chargé de compte dédié, une facture et des prix dégressifs.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT / DEVIS -->
+    <section class="section" id="devis">
+      <div class="container contact-grid">
+        <div class="contact-info reveal">
+          <span class="eyebrow">Contact</span>
+          <h2>Demandez votre devis gratuit</h2>
+          <p class="lead-sm">Remplissez le formulaire. Nous recevons votre demande immédiatement sur notre espace admin, sur Discord et par email.</p>
+          <ul class="contact-list">
+            <li><span class="ci">📞</span><div><small>Téléphone</small><a id="contactPhone" href="#">—</a></div></li>
+            <li><span class="ci">💬</span><div><small>WhatsApp</small><a id="contactWhatsApp" href="#" target="_blank" rel="noopener">—</a></div></li>
+            <li><span class="ci">✉️</span><div><small>Email</small><a id="contactEmail" href="#">—</a></div></li>
+            <li><span class="ci">📍</span><div><small>Adresse</small><span id="contactAddress">—</span></div></li>
+            <li><span class="ci">🕘</span><div><small>Horaires</small><span id="contactHours">—</span></div></li>
+          </ul>
+        </div>
+
+        <div class="form-card reveal">
+          <form id="quoteForm" novalidate>
+            <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <input type="hidden" name="trap" value="">
+            <div class="form-row">
+              <div class="field">
+                <label>Vous êtes</label>
+                <div class="segmented" role="radiogroup" aria-label="Type de client">
+                  <label><input type="radio" name="type" value="Particulier" checked><span>Particulier</span></label>
+                  <label><input type="radio" name="type" value="Entreprise"><span>Entreprise</span></label>
+                </div>
+              </div>
+              <div class="field">
+                <label for="f-service">Service souhaité</label>
+                <select id="f-service" name="service">
+                  <option>T-shirts & textile</option>
+                  <option>Mugs & gourdes</option>
+                  <option>Cadeaux personnalisés</option>
+                  <option>Pack Entreprise / goodies</option>
+                  <option>Autre / je ne sais pas encore</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="f-name">Nom complet *</label>
+                <input id="f-name" name="name" type="text" required placeholder="Ex : Amine Benali" autocomplete="name">
+              </div>
+              <div class="field">
+                <label for="f-phone">Téléphone *</label>
+                <input id="f-phone" name="phone" type="tel" required placeholder="Ex : 0550 12 34 56" autocomplete="tel">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="f-email">Email</label>
+                <input id="f-email" name="email" type="email" placeholder="vous@exemple.com" autocomplete="email">
+              </div>
+              <div class="field">
+                <label for="f-company">Entreprise / Organisation</label>
+                <input id="f-company" name="company" type="text" placeholder="Optionnel">
+              </div>
+            </div>
+            <div class="form-row three">
+              <div class="field">
+                <label for="f-quantity">Quantité</label>
+                <input id="f-quantity" name="quantity" type="text" placeholder="Ex : 20 pièces">
+              </div>
+              <div class="field">
+                <label for="f-budget">Budget estimé</label>
+                <input id="f-budget" name="budget" type="text" placeholder="Ex : 15 000 DA">
+              </div>
+              <div class="field">
+                <label for="f-deadline">Date souhaitée</label>
+                <input id="f-deadline" name="deadline" type="date">
+              </div>
+            </div>
+            <div class="field">
+              <label for="f-message">Décrivez votre projet *</label>
+              <textarea id="f-message" name="message" rows="4" required placeholder="Type d'article, tailles, couleurs, texte à imprimer, occasion..."></textarea>
+            </div>
+            <div class="field">
+              <label>Votre fichier (image ou PDF)</label>
+              <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Ajouter des fichiers">
+                <input id="f-files" type="file" name="files" accept="image/*,application/pdf" multiple hidden>
+                <span class="dz-icon">📎</span>
+                <div><strong>Glissez vos fichiers ici</strong> ou <u>cliquez pour choisir</u><small>Images ou PDF · 5 fichiers max · 8 Mo par fichier</small></div>
+              </div>
+              <ul class="file-list" id="fileList"></ul>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg btn-block" id="submitBtn">Envoyer ma demande <span aria-hidden="true">→</span></button>
+            <p class="form-note">Réponse sous 24h ouvrées. Vos données servent uniquement à traiter votre demande.</p>
+            <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+          </form>
+
+          <div class="success-panel" id="successPanel" hidden>
+            <div class="success-icon">✓</div>
+            <h3>Demande envoyée !</h3>
+            <p id="successText">Merci, nous avons bien reçu votre demande.</p>
+            <div class="success-ref" id="successRef"></div>
+            <button type="button" class="btn btn-outline" id="newRequestBtn">Envoyer une autre demande</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a href="#top" class="logo footer-logo"><span class="logo-mark">HP</span><span class="logo-text"><strong id="brandName2">HeatPrint DZ</strong><small>Personnalisation & impression</small></span></a>
+        <p id="footerText">HeatPrint DZ — Impression thermique, personnalisation et objets publicitaires en Algérie.</p>
+      </div>
+      <div>
+        <h4>Navigation</h4>
+        <ul><li><a href="#services">Services</a></li><li><a href="#catalogue">Catalogue</a></li><li><a href="#tarifs">Tarifs</a></li><li><a href="#entreprise">Entreprises</a></li><li><a href="#devis">Devis gratuit</a></li></ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li><a id="footerPhone" href="#">—</a></li>
+          <li><a id="footerEmail" href="#">—</a></li>
+          <li><span id="footerAddress">—</span></li>
+          <li><span id="footerHours">—</span></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Espace gérant</h4>
+        <ul><li><a href="/admin">Tableau de bord admin</a></li></ul>
+        <p class="footer-small">Suivi des demandes, réglages du webhook Discord et des emails.</p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© <span id="year">2026</span> <span id="brandName3">HeatPrint DZ</span>. Tous droits réservés.</span>
+      <span>Devis gratuit · Livraison 58 wilayas</span>
+    </div>
+  </footer>
+
+  <a href="#devis" class="mobile-cta" id="mobileCta">Devis gratuit</a>
+  <script src="/js/app.js"></script>
+</body>
+</html>

@@ -2,10 +2,17 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
   <title>Admin — HeatPrint DZ</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff5b1a'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='900' font-size='32' text-anchor='middle' fill='%23111'%3EHP%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#ff5b1a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="HeatPrint Admin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -19,7 +26,7 @@
     <div class="login-card">
       <a href="/" class="admin-brand"><span class="logo-mark">HP</span><strong>Espace admin</strong></a>
       <h1>Connexion</h1>
-      <p class="muted">Gérez les demandes, les tarifs, le contenu, le webhook Discord et les emails.</p>
+      <p class="muted">Gérez la boutique, les designs, les promos, les prix, l'académie, les demandes, le webhook Discord et les emails.</p>
       <form id="loginForm">
         <div class="field">
           <label for="loginPassword">Mot de passe</label>
@@ -40,7 +47,9 @@
       <nav class="admin-nav" id="adminNav">
         <button class="active" data-tab="dash"><span>📊</span> Tableau de bord</button>
         <button data-tab="requests"><span>📥</span> Demandes <b class="count-pill" id="newCount">0</b></button>
+        <button data-tab="shop"><span>🛍️</span> Boutique & designs</button>
         <button data-tab="content"><span>🎨</span> Contenu & tarifs</button>
+        <button data-tab="academy"><span>🎓</span> Académie</button>
         <button data-tab="settings"><span>⚙️</span> Paramètres</button>
       </nav>
       <div class="sidebar-foot">
@@ -51,7 +60,7 @@
 
     <main class="admin-main">
       <div class="offline-banner" id="offlineBanner" hidden>
-        ⚠️ Backend Netlify non détecté (mode local). Les demandes envoyées depuis ce navigateur s'affichent ici. Déployez sur Netlify pour activer la base de données, Discord et les emails.
+        ⚠️ Backend Netlify non détecté (mode local). Les modifications restent dans ce navigateur. Déployez sur Netlify pour activer la base de données, les uploads, Discord et les emails.
       </div>
 
       <!-- DASHBOARD -->
@@ -77,12 +86,21 @@
             <div class="notif-item"><span class="notif-dot" id="dotEmail"></span><div><strong>Email (Gmail / Resend / Brevo)</strong><small id="emailState">Vérification…</small></div><button class="btn btn-sm btn-outline" id="quickEmailTest">Tester</button></div>
           </div>
         </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Guide rapide du gérant</h2></div>
+          <div class="help-grid">
+            <div class="help-item"><strong>1. La machine</strong><p>Presse polyvalente P8001X : plateau textile 38 × 29 cm, presse à mugs, casquettes et plaques. 210 °C max, 1000 W. Voir la vidéo de montage et le guide d'utilisation dans l'onglet Académie.</p></div>
+            <div class="help-item"><strong>2. Les designs</strong><p>Ajoutez, modifiez ou supprimez les designs dans « Boutique & designs ». Collez une URL d'image (Cloudinary, Drive public…) ou téléversez une image.</p></div>
+            <div class="help-item"><strong>3. Les prix</strong><p>Produits, packs, promos et options du calculateur se règlent dans « Boutique & designs » et « Contenu & tarifs ».</p></div>
+            <div class="help-item"><strong>4. Les commandes</strong><p>Chaque commande du panier arrive dans « Demandes » avec le détail, les fichiers du client, Discord et l'email.</p></div>
+          </div>
+        </div>
       </section>
 
       <!-- REQUESTS -->
       <section class="admin-tab" id="tab-requests">
         <header class="tab-head">
-          <div><h1>Demandes</h1><p class="muted">Toutes les demandes de devis envoyées depuis le site.</p></div>
+          <div><h1>Demandes</h1><p class="muted">Toutes les demandes et commandes envoyées depuis le site.</p></div>
           <button class="btn btn-outline" id="refreshBtn2">↻ Actualiser</button>
         </header>
         <div class="toolbar">
@@ -99,10 +117,59 @@
         <div id="requestsList" class="requests-list"></div>
       </section>
 
+      <!-- SHOP -->
+      <section class="admin-tab" id="tab-shop">
+        <header class="tab-head">
+          <div><h1>Boutique & designs</h1><p class="muted">Gérez le catalogue, les promos, les produits et le calculateur de prix.</p></div>
+          <button class="btn btn-primary" id="saveShopBtn">Enregistrer</button>
+        </header>
+        <div class="form-status" id="shopStatus"></div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Designs (<span id="tplCount">0</span>)</h2>
+            <button class="btn btn-sm btn-outline" id="addTemplate">+ Ajouter un design</button>
+          </div>
+          <p class="muted small">Pour chaque design : titre, catégorie, prix (DA, t-shirt inclus), badge et image. <b>Image :</b> collez une URL (ex. une image Cloudinary <code>https://res.cloudinary.com/…</code>, ou tout hébergement public) ou cliquez sur « Téléverser » (JPG/PNG/WEBP, 4 Mo max). Les images téléversées sont stockées dans Netlify Blobs.</p>
+          <div class="toolbar">
+            <input type="search" id="tplAdminSearch" placeholder="Filtrer les designs par titre ou catégorie…">
+            <select id="tplAdminCat"><option value="">Toutes les catégories</option></select>
+          </div>
+          <div class="tpl-list" id="templatesEditor"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Promotions</h2><button class="btn btn-sm btn-outline" id="addPromo">+ Ajouter une promo</button></div>
+          <div id="promosEditor" class="editor-list"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Produits & prix unitaires</h2><button class="btn btn-sm btn-outline" id="addProduct">+ Ajouter un produit</button></div>
+          <p class="muted small">Ces produits alimentent la grille « Produits & prix » du site et le calculateur.</p>
+          <div id="productsEditor" class="editor-list"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Calculateur — options et remises</h2></div>
+          <div class="form-row three">
+            <div class="field"><label>Express 48h (% ajouté)</label><input id="c-expressPct" type="number" min="0" max="200" step="1"></div>
+            <div class="field"><label>Création de design (DA)</label><input id="c-designFee" type="number" min="0" step="50"></div>
+            <div class="field"><label>Design offert à partir de (pièces)</label><input id="c-designFreeFrom" type="number" min="0" step="1"></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Frais de livraison (DA)</label><input id="c-deliveryFee" type="number" min="0" step="50"></div>
+            <div class="field"><label>Livraison offerte à partir de (DA)</label><input id="c-freeDeliveryFrom" type="number" min="0" step="100"></div>
+          </div>
+          <div class="panel-head"><h3>Remises par quantité</h3><button class="btn btn-sm btn-outline" id="addCalcTier">+ Ajouter un palier</button></div>
+          <div id="calcTiersEditor" class="editor-list"></div>
+          <button class="btn btn-primary" id="saveShopBtn2">Enregistrer les modifications</button>
+        </div>
+      </section>
+
       <!-- CONTENT -->
       <section class="admin-tab" id="tab-content">
         <header class="tab-head">
-          <div><h1>Contenu & tarifs</h1><p class="muted">Modifiez les textes, les services et les prix affichés sur le site.</p></div>
+          <div><h1>Contenu & tarifs</h1><p class="muted">Modifiez les textes, les services, les packs et l'offre Pro Entreprise.</p></div>
           <button class="btn btn-primary" id="saveContentBtn">Enregistrer</button>
         </header>
         <div class="form-status" id="contentStatus"></div>
@@ -120,10 +187,11 @@
 
         <div class="panel">
           <h2>Coordonnées</h2>
+          <p class="muted small">Ajoutez autant de numéros, WhatsApp ou emails que vous voulez : un par ligne.</p>
           <div class="form-row three">
-            <div class="field"><label>Téléphone</label><input id="s-phone" type="text"></div>
-            <div class="field"><label>WhatsApp (chiffres, ex 213550000000)</label><input id="s-whatsapp" type="text"></div>
-            <div class="field"><label>Email affiché</label><input id="s-email" type="email"></div>
+            <div class="field"><label>Téléphones (un par ligne)</label><textarea id="s-phones" rows="3"></textarea></div>
+            <div class="field"><label>WhatsApp (chiffres, ex 213550000000 — un par ligne)</label><textarea id="s-whatsapps" rows="3"></textarea></div>
+            <div class="field"><label>Emails affichés (un par ligne)</label><textarea id="s-emails" rows="3"></textarea></div>
           </div>
           <div class="form-row">
             <div class="field"><label>Adresse</label><input id="s-address" type="text"></div>
@@ -132,30 +200,68 @@
         </div>
 
         <div class="panel">
-          <div class="panel-head"><h2>Services</h2><button class="btn btn-sm btn-outline" id="addService">+ Ajouter un service</button></div>
+          <div class="panel-head"><h2>Services (menu du formulaire)</h2><button class="btn btn-sm btn-outline" id="addService">+ Ajouter un service</button></div>
           <div id="servicesEditor" class="editor-list"></div>
         </div>
 
         <div class="panel">
-          <div class="panel-head"><h2>Tarifs</h2><button class="btn btn-sm btn-outline" id="addPlan">+ Ajouter une offre</button></div>
+          <div class="panel-head"><h2>Packs & tarifs</h2><button class="btn btn-sm btn-outline" id="addPlan">+ Ajouter une offre</button></div>
+          <p class="muted small">Si le prix est un nombre (ex. 7 900), le bouton ajoute l'offre au panier. Sinon (« Sur devis »), il envoie vers l'offre Pro Entreprise.</p>
           <div id="pricingEditor" class="editor-list"></div>
         </div>
 
         <div class="panel">
-          <h2>Offre Entreprise</h2>
+          <h2>Offre Pro Entreprise</h2>
           <div class="field"><label>Titre</label><input id="s-enterpriseTitle" type="text"></div>
           <div class="field"><label>Texte</label><textarea id="s-enterpriseText" rows="2"></textarea></div>
           <div class="field"><label>Avantages (un par ligne)</label><textarea id="s-enterpriseFeatures" rows="5"></textarea></div>
-          <div class="panel-head"><h3>Prix dégressifs</h3><button class="btn btn-sm btn-outline" id="addTier">+ Ajouter un palier</button></div>
+          <div class="panel-head"><h3>Prix dégressifs affichés</h3><button class="btn btn-sm btn-outline" id="addTier">+ Ajouter un palier</button></div>
           <div id="tiersEditor" class="editor-list"></div>
+          <div class="panel-head"><h3>Points forts « Compte Pro »</h3><button class="btn btn-sm btn-outline" id="addProFeature">+ Ajouter un point fort</button></div>
+          <div id="proFeaturesEditor" class="editor-list"></div>
           <button class="btn btn-primary" id="saveContentBtn2">Enregistrer les modifications</button>
+        </div>
+      </section>
+
+      <!-- ACADEMY -->
+      <section class="admin-tab" id="tab-academy">
+        <header class="tab-head">
+          <div><h1>Académie</h1><p class="muted">Expliquez le business et gérez les guides, vidéos et liens de votre atelier.</p></div>
+          <button class="btn btn-primary" id="saveAcademyBtn">Enregistrer</button>
+        </header>
+        <div class="form-status" id="academyStatus"></div>
+
+        <div class="panel">
+          <h2>Le business expliqué</h2>
+          <div class="field"><label>Titre</label><input id="b-title" type="text"></div>
+          <div class="field"><label>Texte d'introduction</label><textarea id="b-text" rows="3"></textarea></div>
+          <div class="field"><label>Pourquoi ça marche (une raison par ligne)</label><textarea id="b-facts" rows="6"></textarea></div>
+          <div class="panel-head"><h3>Les étapes pour démarrer</h3><button class="btn btn-sm btn-outline" id="addBizStep">+ Ajouter une étape</button></div>
+          <div id="bizStepsEditor" class="editor-list"></div>
+        </div>
+
+        <div class="panel" id="ressources">
+          <div class="section-head resources-head admin-res-head">
+            <span class="eyebrow">Guides, vidéos &amp; outils</span>
+            <h2>Tout pour lancer et gérer votre atelier</h2>
+            <p>Montage de la machine, réglages, designs sur téléphone, idées de produits, calendrier des ventes et fournisseurs.</p>
+          </div>
+          <div class="res-tabs" id="admResTabs" role="tablist" aria-label="Type de ressource"></div>
+          <div class="resources-grid admin-res-grid" id="admResourcesGrid"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Modifier les ressources : guides, vidéos, liens</h2><button class="btn btn-sm btn-outline" id="addResource">+ Ajouter une ressource</button></div>
+          <p class="muted small">Une vidéo s'affiche avec un lecteur (<code>/assets/videos/…</code> ou une URL .mp4). Un guide s'ouvre dans un nouvel onglet (PDF, image ou lien). Types disponibles : <b>guide</b>, <b>video</b>, <b>link</b>.</p>
+          <div id="resourcesEditor" class="editor-list"></div>
+          <button class="btn btn-primary" id="saveAcademyBtn2">Enregistrer les modifications</button>
         </div>
       </section>
 
       <!-- SETTINGS -->
       <section class="admin-tab" id="tab-settings">
         <header class="tab-head">
-          <div><h1>Paramètres</h1><p class="muted">Notifications Discord et email, sécurité.</p></div>
+          <div><h1>Paramètres</h1><p class="muted">Stockage des images, notifications Discord et email, sécurité.</p></div>
         </header>
         <div class="form-status" id="settingsStatus"></div>
 
@@ -177,6 +283,34 @@
           <div class="btn-row">
             <button class="btn btn-primary" id="saveSettingsBtn2">Enregistrer</button>
             <button class="btn btn-outline" id="testEmailBtn">Envoyer un email de test</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Notifications Chrome</h2>
+          <p class="muted small">Recevez une notification Chrome quand un client envoie une demande. Cliquez sur « Activer » puis acceptez la demande de Chrome. Cela marche tant que la page admin est ouverte dans Chrome (onglet en arrière-plan, fenêtre ou app installée).</p>
+          <p class="muted small" id="notifState">—</p>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="notifEnableBtn" type="button">Activer les notifications Chrome</button>
+            <button class="btn btn-outline" id="notifDisableBtn" type="button">Désactiver</button>
+            <button class="btn btn-outline" id="notifTestBtn" type="button">Envoyer un test</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Stockage des images et fichiers (Cloudinary)</h2>
+          <p class="muted small">Toutes les images envoyées depuis l'admin (nouveaux designs, nouveaux produits) et les fichiers des demandes clients partent sur Cloudinary, avec un lien rapide et public. Créez un compte gratuit sur <b>cloudinary.com</b>, puis Console → API Keys : copiez le cloud name, l'API key et l'API secret. Sans ces clés, les fichiers restent dans Netlify Blobs (stockage gratuit de Netlify).</p>
+          <div class="form-row three">
+            <div class="field"><label>Cloud name</label><input id="s-cloudName" type="text" placeholder="ex : dxxxxxx" autocomplete="off"></div>
+            <div class="field"><label>API key</label><input id="s-cloudKey" type="text" placeholder="123456789012345" autocomplete="off"></div>
+            <div class="field"><label>API secret</label><input id="s-cloudSecret" type="password" placeholder="••••••••••••" autocomplete="off"></div>
+          </div>
+          <div class="field" style="max-width:280px"><label>Dossier (optionnel)</label><input id="s-cloudFolder" type="text" placeholder="heatprint"></div>
+          <p class="muted small" id="cloudState">—</p>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="saveCloudBtn">Enregistrer</button>
+            <button class="btn btn-outline" id="testCloudBtn">Tester la connexion</button>
+            <button class="btn btn-outline" id="clearCloudBtn">Supprimer les clés</button>
           </div>
         </div>
 
@@ -203,6 +337,7 @@
 
   <div class="toast" id="toast" role="status"></div>
 
+  <script src="/data/catalogue.js"></script>
   <script src="/js/admin.js"></script>
 </body>
 </html>

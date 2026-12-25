@@ -1,7 +1,7 @@
 // POST /api/submit — receive a quote request (multipart/form-data with optional image/PDF files).
 import crypto from "node:crypto";
 import {
-  db, getSettings, postDiscord, requestEmailHtml, requestSummary, sendMail, json, esc
+  db, getSettings, postDiscord, requestEmailHtml, requestSummary, sendMail, json, esc, cloudinaryConfig, uploadToCloudinary
 } from "./_lib.mjs";
 
 export default async (req) => {
@@ -47,21 +47,31 @@ export default async (req) => {
   const allowed = (t) => t.startsWith("image/") || t === "application/pdf";
   const files = [];
   const incoming = form.getAll("files").filter((f) => f && typeof f === "object" && f.size > 0).slice(0, 5);
+  const settings = await getSettings();
+  const useCloud = Boolean(cloudinaryConfig(settings));
 
   for (const file of incoming) {
     if (file.size > 8 * 1024 * 1024) continue; // 8 MB per file
     if (!allowed(file.type || "")) continue;
+    const name = file.name.slice(0, 120);
+    if (useCloud) {
+      try {
+        const up = await uploadToCloudinary(settings, file, { folder: (((settings.cloudinary || {}).folder || "heatprint") + "/demandes") });
+        files.push({ key: "", url: up.url, provider: "cloudinary", name, size: file.size, type: file.type || "", publicId: up.publicId });
+        continue;
+      } catch (err) {
+        console.error("Cloudinary upload failed, fallback to Blobs:", err.message);
+      }
+    }
     const key = `file/${id}/${crypto.randomUUID()}`;
     await store.set(key, await file.arrayBuffer(), {
-      metadata: { name: file.name.slice(0, 120), type: file.type || "application/octet-stream", size: file.size }
+      metadata: { name, type: file.type || "application/octet-stream", size: file.size }
     });
-    files.push({ key, name: file.name.slice(0, 120), size: file.size, type: file.type || "" });
+    files.push({ key, provider: "blobs", name, size: file.size, type: file.type || "" });
   }
 
   const request = { id, ref, createdAt: new Date().toISOString(), status: "nouveau", fields, files, source: "site" };
   await store.setJSON(`req/${id}`, request);
-
-  const settings = await getSettings();
   const summary = requestSummary(request);
 
   // 1) Discord webhook (optional — the site works without it).

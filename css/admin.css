@@ -162,8 +162,60 @@ textarea { font-family: var(--font-body); }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
   .detail-grid { grid-template-columns: 1fr; }
 }
+/* Boutique & académie editors */
+.help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.help-item { background: #fbfaf7; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.help-item strong { display: block; font-family: var(--font-display); font-size: 0.92rem; margin-bottom: 4px; }
+.help-item p { margin: 0; font-size: 0.84rem; color: var(--muted); }
+.tpl-list { display: grid; gap: 8px; max-height: 640px; overflow: auto; padding-right: 4px; }
+.tpl-row { display: grid; grid-template-columns: 62px 1fr; gap: 12px; padding: 10px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+.tpl-row.row-hidden { display: none; }
+.tpl-thumb { width: 62px; height: 62px; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+.tpl-fields { display: grid; gap: 6px; min-width: 0; }
+.tpl-f1 { display: grid; grid-template-columns: 1.5fr 1fr 72px 90px auto; gap: 6px; align-items: center; }
+.tpl-f2 { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; }
+.tpl-fields input { width: 100%; padding: 8px 10px; border-radius: 9px; border: 1.5px solid var(--line); background: #fbfaf7; font: inherit; font-size: 0.84rem; min-width: 0; }
+.tpl-fields input:focus { outline: none; border-color: var(--accent); background: #fff; }
+.tpl-row .remove-btn { background: none; border: 0; color: #dc2626; font-size: 0.78rem; font-weight: 600; padding: 4px 2px; }
+.upload-btn { cursor: pointer; white-space: nowrap; }
+.admin-main .field input[type="number"], .admin-main .field input[type="url"], .admin-main .field input[type="email"], .admin-main .field input[type="password"], .admin-main .field input[type="text"], .admin-main .field select, .admin-main .field textarea {
+  width: 100%; padding: 11px 13px; border-radius: 11px; border: 1.5px solid var(--line); background: #fbfaf7; font: inherit; font-size: 0.9rem; color: var(--ink);
+}
+.admin-main .field input:focus, .admin-main .field select:focus, .admin-main .field textarea:focus { outline: none; border-color: var(--accent); background: #fff; }
+.admin-main .editor-item input, .admin-main .editor-item select, .admin-main .editor-item textarea {
+  width: 100%; padding: 9px 11px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font: inherit; font-size: 0.86rem; color: var(--ink);
+}
+.admin-main .editor-item label { font-size: 0.78rem; font-weight: 600; }
+.admin-main .editor-item .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.admin-main .editor-item .form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+
+/* Bibliothèque guides, vidéos & outils (admin) */
+.admin-res-head { margin-top: 0; margin-bottom: 18px; }
+.admin-res-head .eyebrow { margin-bottom: 8px; }
+.admin-res-head h2 { margin-bottom: 6px; }
+.admin-res-grid { margin-bottom: 8px; }
+.admin-res-grid .res-card { background: #fbfaf7; }
+.admin-res-grid .chip { cursor: pointer; }
+@media (max-width: 1100px) {
+  .admin-res-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 900px) {
+  .help-grid { grid-template-columns: 1fr; }
+  .admin-res-grid { grid-template-columns: 1fr; }
+  .tpl-f1 { grid-template-columns: 1fr 1fr; }
+  .tpl-f2 { grid-template-columns: 1fr; }
+  .admin-main .editor-item .form-row, .admin-main .editor-item .form-row.three { grid-template-columns: 1fr; }
+}
 @media (max-width: 560px) {
   .req-card { grid-template-columns: 1fr; }
   .req-side { flex-direction: row; align-items: center; justify-content: space-between; }
   .panel { padding: 18px; }
 }
+
+/* Produits : image optionnelle */
+.prod-row { display: flex; gap: 12px; align-items: flex-start; }
+.prod-row .tpl-fields { flex: 1; min-width: 0; }
+.prod-thumb { width: 72px; height: 72px; flex: 0 0 72px; border-radius: 12px; object-fit: cover; border: 1px solid var(--line); background: #f6f3ee; }
+.prod-thumb-empty { display: grid; place-items: center; font-size: 1.6rem; }
+@media (max-width: 640px) { .prod-thumb { width: 52px; height: 52px; flex-basis: 52px; } }

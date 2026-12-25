@@ -1,14 +1,14 @@
 {
   "name": "heatprint-dz",
   "version": "1.0.0",
-  "private": true,
-  "type": "module",
-  "description": "Site HeatPrint DZ — demandes de devis, upload image/PDF, admin, Discord webhook et email (Netlify + Blobs).",
-  "scripts": {
-    "dev": "netlify dev"
-  },
   "dependencies": {
     "@netlify/blobs": "^11.1.15",
     "nodemailer": "^11.1.0"
-  }
+  },
+  "description": "Site HeatPrint DZ — demandes de devis, upload image/PDF, admin, Discord webhook et email (Netlify + Blobs).",
+  "private": true,
+  "scripts": {
+    "dev": "netlify dev"
+  },
+  "type": "module"
 }

@@ -1,68 +1,12 @@
 // Shared helpers for HeatPrint DZ functions (Netlify Blobs + email + Discord).
 import { getStore } from "@netlify/blobs";
 import crypto from "node:crypto";
+import { CATALOGUE } from "./_catalogue.mjs";
 
-export const DEFAULT_SETTINGS = {
-  siteName: "HeatPrint DZ",
-  tagline: "Atelier de personnalisation & impression",
-  heroTitle: "Transformez vos idées en objets imprimés.",
-  heroText:
-    "T-shirts, mugs, tote bags, cadeaux personnalisés et objets publicitaires pour les entreprises. Envoyez votre demande avec votre image ou votre PDF : devis gratuit en 24h.",
-  phone: "0550 00 00 00",
-  whatsapp: "213550000000",
-  email: "contact@heatprint-dz.com",
-  address: "Alger, Algérie",
-  hours: "Dim – Jeu : 09h00 – 18h00",
-  notifyEmail: "",
-  discordWebhook: "",
-  currency: "DA",
-  services: [
-    { icon: "👕", title: "T-shirts & textile", text: "Impression haute qualité sur t-shirts, sweats, polos, casquettes et tenues d'équipe. Dès 1 pièce." },
-    { icon: "☕", title: "Mugs & gourdes", text: "Mugs magiques, gourdes et verres personnalisés pour les cadeaux, les bureaux et les événements." },
-    { icon: "🎁", title: "Cadeaux personnalisés", text: "Cadres, puzzles, tote bags, tapis de souris, porte-clés et coffrets cadeaux pour toutes les occasions." },
-    { icon: "🏢", title: "Pack Entreprise", text: "Objets publicitaires, goodies, tenues de travail et signalétique pour les entreprises, écoles et associations." }
-  ],
-  pricing: [
-    {
-      name: "Essentiel",
-      price: "1 900",
-      suffix: "DA / pièce",
-      text: "Pour un cadeau ou une petite commande.",
-      features: ["1 article personnalisé", "Design fourni ou retouche simple", "Impression haute qualité", "Retrait à l'atelier ou livraison"],
-      cta: "Commander",
-      highlight: false
-    },
-    {
-      name: "Pro",
-      price: "7 900",
-      suffix: "DA / pack 20 pièces",
-      text: "Pour les boutiques, associations et événements.",
-      features: ["20 articles au choix", "Création de logo simple incluse", "Une maquette validée avant impression", "Délai prioritaire 48h", "Livraison 58 wilayas"],
-      cta: "Choisir le pack Pro",
-      highlight: true
-    },
-    {
-      name: "Entreprise",
-      price: "Sur devis",
-      suffix: "à partir de 24 900 DA",
-      text: "Pour les entreprises et les grandes commandes.",
-      features: ["Prix dégressifs par volume", "Goodies et tenues de marque", "Facture et contrat", "Chargé de compte dédié", "Livraisons planifiées"],
-      cta: "Demander une offre",
-      highlight: false
-    }
-  ],
-  enterpriseTitle: "Une offre Entreprise, pensée pour vos volumes",
-  enterpriseText:
-    "Équipez vos collaborateurs, vos clients et vos événements. Nous gérons le stock, les tailles, les maquettes et les livraisons pour vous.",
-  enterpriseTiers: [
-    { range: "50 – 199 pièces", discount: "−15%" },
-    { range: "200 – 499 pièces", discount: "−25%" },
-    { range: "500 pièces et plus", discount: "−35% + chargé de compte" }
-  ],
-  enterpriseFeatures: ["Devis PDF sous 24h", "Échantillon avant production", "Facturation entreprise", "Paiement par virement", "Livraison sur tous vos sites"],
-  footerText: "HeatPrint DZ — Impression thermique, personnalisation et objets publicitaires en Algérie.",
-  adminPasswordHash: ""
-};
+export const DEFAULT_SETTINGS = { ...CATALOGUE, adminPasswordHash: "", cloudinary: { cloudName: "", apiKey: "", apiSecret: "", folder: "heatprint" } };
+
+export const ARRAY_KEYS = ["services", "pricing", "templates", "promos", "products", "resources", "enterpriseTiers", "enterpriseFeatures", "proFeatures"];
+export const OBJECT_KEYS = ["calc", "business", "cloudinary"];
 
 export function db() {
   return getStore({ name: "heatprint", consistency: "strong" });
@@ -70,11 +14,11 @@ export function db() {
 
 export async function getSettings() {
   try {
-    const raw = await db().get("settings", { type: "json" });
-    const merged = { ...DEFAULT_SETTINGS, ...(raw || {}) };
-    // keep array defaults if raw value is not an array
-    for (const k of ["services", "pricing", "enterpriseTiers", "enterpriseFeatures"]) {
-      if (!Array.isArray(raw?.[k])) merged[k] = DEFAULT_SETTINGS[k];
+    const raw = (await db().get("settings", { type: "json" })) || {};
+    const merged = { ...DEFAULT_SETTINGS, ...raw };
+    for (const k of ARRAY_KEYS) if (!Array.isArray(raw[k]) || !raw[k].length) merged[k] = DEFAULT_SETTINGS[k];
+    for (const k of OBJECT_KEYS) {
+      merged[k] = raw[k] && typeof raw[k] === "object" ? { ...DEFAULT_SETTINGS[k], ...raw[k] } : DEFAULT_SETTINGS[k];
     }
     return merged;
   } catch {
@@ -87,7 +31,7 @@ export async function saveSettings(settings) {
 }
 
 export function publicSettings(settings) {
-  const { discordWebhook, notifyEmail, adminPasswordHash, ...pub } = settings;
+  const { discordWebhook, notifyEmail, adminPasswordHash, cloudinary, ...pub } = settings;
   return pub;
 }
 
@@ -225,12 +169,42 @@ export function requestSummary(req) {
   };
 }
 
+// Stockage des médias : Cloudinary (si les clés sont dans l'admin ou dans les variables Netlify), sinon Netlify Blobs.
+export function cloudinaryConfig(settings) {
+  const c = (settings && settings.cloudinary) || {};
+  const cloudName = String(c.cloudName || process.env.CLOUDINARY_CLOUD_NAME || "").trim();
+  const apiKey = String(c.apiKey || process.env.CLOUDINARY_API_KEY || "").trim();
+  const apiSecret = String(c.apiSecret || process.env.CLOUDINARY_API_SECRET || "").trim();
+  if (!cloudName || !apiKey || !apiSecret) return null;
+  return { cloudName, apiKey, apiSecret, folder: String(c.folder || "heatprint").trim() || "heatprint" };
+}
+
+export async function uploadToCloudinary(settings, file, opts = {}) {
+  const cfg = cloudinaryConfig(settings);
+  if (!cfg) return null;
+  const buf = await file.arrayBuffer();
+  const type = String(file.type || "application/octet-stream");
+  const resourceType = opts.resourceType || (type.startsWith("image/") ? "image" : "raw");
+  const name = String(file.name || "fichier").replace(/[^\w.\-]+/g, "_").slice(-80) || "fichier";
+  const fd = new FormData();
+  fd.append("file", new Blob([buf], { type }), name);
+  fd.append("folder", opts.folder || cfg.folder);
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cfg.cloudName)}/${resourceType}/upload`, {
+    method: "POST",
+    headers: { authorization: "Basic " + Buffer.from(cfg.apiKey + ":" + cfg.apiSecret).toString("base64") },
+    body: fd
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.secure_url) throw new Error("Cloudinary : " + ((data.error && data.error.message) || "erreur " + res.status));
+  return { url: data.secure_url, publicId: data.public_id || "", resourceType: data.resource_type || resourceType, bytes: data.bytes || file.size || 0 };
+}
+
 export function requestEmailHtml(req) {
   const rows = Object.entries(requestSummary(req))
-    .map(([k, v]) => `<tr><td style="padding:6px 12px;border-bottom:1px solid #eee;color:#666;text-transform:capitalize">${esc(k)}</td><td style="padding:6px 12px;border-bottom:1px solid #eee;font-weight:600">${esc(v)}</td></tr>`)
+    .map(([k, v]) => `<tr><td style="padding:6px 12px;border-bottom:1px solid #eee;color:#666;text-transform:capitalize">${esc(k)}</td><td style="padding:6px 12px;border-bottom:1px solid #eee;font-weight:600;white-space:pre-wrap">${esc(v)}</td></tr>`)
     .join("");
   return `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto">
-    <h2 style="color:#111">Nouvelle demande de devis</h2>
+    <h2 style="color:#111">Nouvelle demande / commande</h2>
     <p style="color:#555">Référence : <b>${esc(req.ref)}</b></p>
     <table style="border-collapse:collapse;width:100%;font-size:14px">${rows}</table>
     <p style="margin-top:18px;color:#888;font-size:12px">Consultez et répondez depuis l'espace admin de votre site.</p>

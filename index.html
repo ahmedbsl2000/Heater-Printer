@@ -2,13 +2,21 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HeatPrint DZ — Impression & personnalisation sur mesure</title>
-  <meta name="description" content="T-shirts, mugs, cadeaux personnalisés et objets publicitaires en Algérie. Envoyez votre demande avec votre image ou PDF : devis gratuit en 24h.">
-  <meta property="og:title" content="HeatPrint DZ — Impression & personnalisation sur mesure">
-  <meta property="og:description" content="Devis gratuit en 24h. T-shirts, mugs, cadeaux et packs entreprise.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HeatPrint DZ — Boutique de personnalisation & impression</title>
+  <meta name="theme-color" content="#ff5b1a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HeatPrint DZ">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
+  <meta name="description" content="T-shirts, mugs, cadeaux personnalisés et packs entreprise en Algérie. Choisissez un design, calculez votre prix, commandez en ligne. Paiement à la livraison.">
+  <meta property="og:title" content="HeatPrint DZ — Boutique de personnalisation">
+  <meta property="og:description" content="20 000+ designs, packs, promos, calculateur de prix et offre Pro Entreprise.">
   <meta property="og:image" content="/assets/hero.jpg">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff5b1a'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='900' font-size='32' text-anchor='middle' fill='%23111'%3EHP%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -19,20 +27,27 @@
     <div class="container nav-wrap">
       <a href="#top" class="logo" aria-label="Accueil">
         <span class="logo-mark">HP</span>
-        <span class="logo-text"><strong id="brandName">HeatPrint DZ</strong><small id="brandTagline">Atelier de personnalisation</small></span>
+        <span class="logo-text"><strong id="brandName">HeatPrint DZ</strong><small id="brandTagline">Boutique de personnalisation</small></span>
       </a>
       <nav class="nav" id="nav" aria-label="Navigation principale">
-        <a href="#services">Services</a>
-        <a href="#catalogue">Catalogue</a>
-        <a href="#process">Comment ça marche</a>
-        <a href="#tarifs">Tarifs</a>
-        <a href="#entreprise">Entreprises</a>
+        <a href="#boutique">Boutique</a>
+        <a href="#promos">Promos</a>
+        <a href="#tarifs">Packs & prix</a>
+        <a href="#calculateur">Calculateur</a>
+        <a href="#entreprise">Pro / Entreprise</a>
+        <a href="#academie">Académie</a>
         <a href="#faq">FAQ</a>
-        <a href="#devis" class="btn btn-primary nav-cta">Demander un devis</a>
+        <a href="#devis" class="btn btn-primary nav-cta">Devis gratuit</a>
       </nav>
-      <button class="nav-toggle" id="navToggle" aria-label="Ouvrir le menu" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
+      <div class="header-actions">
+        <button class="install-btn" id="installAppBtn" type="button" hidden aria-label="Installer l'application">📲 <span>Installer l'app</span></button>
+        <button class="cart-btn" id="cartBtn" aria-label="Ouvrir le panier">
+          <span aria-hidden="true">🛒</span><span class="cart-label">Panier</span><span class="cart-count" id="cartCount">0</span>
+        </button>
+        <button class="nav-toggle" id="navToggle" aria-label="Ouvrir le menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -42,17 +57,21 @@
       <div class="hero-glow"></div>
       <div class="container hero-grid">
         <div class="hero-copy">
-          <span class="badge"><span class="dot"></span> Devis gratuit en 24h · Livraison 58 wilayas</span>
-          <h1 id="heroTitle">Transformez vos idées en objets imprimés.</h1>
-          <p class="lead" id="heroText">T-shirts, mugs, tote bags, cadeaux personnalisés et objets publicitaires pour les entreprises. Envoyez votre demande avec votre image ou votre PDF : devis gratuit en 24h.</p>
+          <span class="badge"><span class="dot"></span> Paiement à la livraison · 58 wilayas</span>
+          <h1 id="heroTitle">Choisissez un design. On l'imprime pour vous.</h1>
+          <p class="lead" id="heroText">T-shirts, mugs, cadeaux personnalisés et packs entreprise. Parcourez plus de 20 000 designs, ajoutez au panier, calculez votre prix et commandez en quelques clics.</p>
+          <form class="hero-search" id="heroSearch" role="search">
+            <input id="heroSearchInput" type="search" placeholder="Rechercher un design : mariage, chien, été…" aria-label="Rechercher un design">
+            <button type="submit" class="btn btn-primary">Rechercher</button>
+          </form>
           <div class="hero-actions">
-            <a href="#devis" class="btn btn-primary btn-lg">Demander un devis gratuit <span aria-hidden="true">→</span></a>
-            <a href="#catalogue" class="btn btn-ghost btn-lg">Voir le catalogue</a>
+            <a href="#boutique" class="btn btn-primary btn-lg">Voir la boutique <span aria-hidden="true">→</span></a>
+            <a href="#calculateur" class="btn btn-ghost btn-lg">Calculer mon prix</a>
           </div>
           <ul class="hero-points">
             <li>✓ Dès 1 pièce</li>
             <li>✓ Design offert sur les packs</li>
-            <li>✓ Paiement à la livraison</li>
+            <li>✓ Devis gratuit en 24h</li>
           </ul>
         </div>
         <div class="hero-visual">
@@ -68,8 +87,8 @@
             <div><strong>20 000+</strong><small>Designs prêts à imprimer</small></div>
           </div>
           <div class="float-card fc-3">
-            <span class="fc-icon">📎</span>
-            <div><strong>Image ou PDF</strong><small>Envoyez votre fichier</small></div>
+            <span class="fc-icon">🧮</span>
+            <div><strong>Prix instantané</strong><small>Calculateur en ligne</small></div>
           </div>
         </div>
       </div>
@@ -83,140 +102,214 @@
       </div>
     </div>
 
-    <!-- SERVICES -->
-    <section class="section" id="services">
+    <!-- BOUTIQUE -->
+    <section class="section" id="boutique">
       <div class="container">
         <div class="section-head reveal">
-          <span class="eyebrow">Nos services</span>
-          <h2>Tout ce que nous pouvons imprimer pour vous</h2>
-          <p>Une seule adresse pour vos textiles, mugs, cadeaux et objets publicitaires.</p>
-        </div>
-        <div class="services-grid" id="servicesGrid"><!-- injecté par JS --></div>
-      </div>
-    </section>
-
-    <!-- CATALOGUE -->
-    <section class="section section-alt" id="catalogue">
-      <div class="container">
-        <div class="section-head reveal">
-          <span class="eyebrow">Catalogue & designs</span>
-          <h2>20 000+ designs prêts à imprimer, ou votre propre création</h2>
+          <span class="eyebrow">La boutique</span>
+          <h2>Des designs prêts à imprimer, à ajouter au panier</h2>
           <p>Choisissez un design dans notre bibliothèque, ou envoyez votre logo, votre image ou votre PDF. Nous préparons la maquette avant impression.</p>
         </div>
-        <div class="showcase-grid reveal">
-          <figure class="showcase-item wide"><img src="/assets/products.jpg" alt="Produits personnalisés : t-shirt, mug, tote bag" loading="lazy"></figure>
-          <figure class="showcase-item"><img src="/assets/showcase/d1.jpg" alt="Design t-shirt premium" loading="lazy"></figure>
-          <figure class="showcase-item"><img src="/assets/showcase/d2.jpg" alt="Design t-shirt premium" loading="lazy"></figure>
-          <figure class="showcase-item"><img src="/assets/showcase/d7.png" alt="Design été pour t-shirt" loading="lazy"></figure>
-          <figure class="showcase-item"><img src="/assets/showcase/d8.png" alt="Design été pour t-shirt" loading="lazy"></figure>
-          <figure class="showcase-item"><img src="/assets/showcase/d9.png" alt="Design été pour t-shirt" loading="lazy"></figure>
-          <figure class="showcase-item"><img src="/assets/showcase/d10.png" alt="Design pour mug" loading="lazy"></figure>
+        <div class="shop-toolbar reveal">
+          <input type="search" id="shopSearch" placeholder="Rechercher : mariage, chien, été, Noël…" aria-label="Rechercher un design">
+          <span class="shop-count" id="shopCount"></span>
+        </div>
+        <div class="shop-cats reveal" id="shopCats" role="tablist" aria-label="Catégories de designs"></div>
+        <div class="shop-grid" id="shopGrid"></div>
+        <div class="shop-more-wrap">
+          <button class="btn btn-outline" id="shopMore" hidden>Afficher plus de designs</button>
         </div>
         <div class="catalogue-cta reveal">
           <div>
             <h3>Vous avez déjà un visuel ?</h3>
-            <p>Envoyez-le directement dans le formulaire de devis (image ou PDF, jusqu'à 5 fichiers).</p>
+            <p>Envoyez-le directement dans le formulaire de devis (image ou PDF, jusqu'à 5 fichiers). Nous l'imprimons sur l'article de votre choix.</p>
           </div>
           <a href="#devis" class="btn btn-dark">Envoyer mon fichier</a>
         </div>
       </div>
     </section>
 
-    <!-- PROCESS -->
-    <section class="section" id="process">
-      <div class="container process-grid">
-        <div class="process-visual reveal">
-          <img src="/assets/atelier.jpg" alt="Atelier d'impression thermique" loading="lazy">
-          <div class="process-badge">
-            <strong>24h</strong>
-            <span>pour recevoir votre devis</span>
-          </div>
+    <!-- PROMOS -->
+    <section class="section section-alt" id="promos">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Promotions</span>
+          <h2>Les offres du moment</h2>
+          <p>Des packs à prix réduit pour les cadeaux, les boutiques et les entreprises.</p>
         </div>
-        <div class="process-copy">
-          <span class="eyebrow">Comment ça marche</span>
-          <h2>De votre idée à votre objet, en 4 étapes</h2>
-          <ol class="steps">
-            <li class="reveal"><span class="step-num">01</span><div><h3>Envoyez votre demande</h3><p>Remplissez le formulaire et joignez votre image, votre logo ou votre PDF.</p></div></li>
-            <li class="reveal"><span class="step-num">02</span><div><h3>Recevez votre devis gratuit</h3><p>Nous vérifions le fichier et vous répondons sous 24h avec le prix et le délai.</p></div></li>
-            <li class="reveal"><span class="step-num">03</span><div><h3>Validation de la maquette</h3><p>Vous approuvez le rendu final avant l'impression. Aucune surprise.</p></div></li>
-            <li class="reveal"><span class="step-num">04</span><div><h3>Impression & livraison</h3><p>Production soignée, retrait à l'atelier ou livraison dans les 58 wilayas.</p></div></li>
-          </ol>
-        </div>
+        <div class="promos-grid" id="promosGrid"></div>
       </div>
     </section>
 
-    <!-- PRICING -->
-    <section class="section section-dark" id="tarifs">
+    <!-- PRODUITS + PACKS -->
+    <section class="section" id="tarifs">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Produits & prix</span>
+          <h2>Nos produits et nos packs</h2>
+          <p>Prix clairs en dinars. Plus de 35 supports : vêtements, mugs, cadeaux, objets d'entreprise et goodies. Le design est offert sur les packs Pro et Entreprise. Les prix baissent avec la quantité.</p>
+        </div>
+        <div class="products-grid" id="productsGrid"></div>
+      </div>
+    </section>
+    <section class="section section-dark" id="packs">
       <div class="container">
         <div class="section-head reveal light">
-          <span class="eyebrow">Tarifs</span>
-          <h2>Des prix clairs, pour les particuliers et les entreprises</h2>
-          <p>Tous nos prix incluent l'impression. Le design est offert sur les packs Pro et Entreprise.</p>
+          <span class="eyebrow">Packs</span>
+          <h2>Essentiel, Pro ou Entreprise</h2>
+          <p>Tous nos prix incluent l'impression. Choisissez le pack adapté à votre projet.</p>
         </div>
-        <div class="pricing-grid" id="pricingGrid"><!-- injecté par JS --></div>
-        <p class="pricing-note reveal">Besoin d'un volume important ou d'un projet spécial ? <a href="#entreprise">Voir l'offre Entreprise</a> ou <a href="#devis">demandez un devis personnalisé</a>.</p>
+        <div class="pricing-grid" id="pricingGrid"></div>
+        <p class="pricing-note reveal">Besoin d'un volume important ou d'un projet spécial ? <a href="#entreprise">Voir l'offre Pro Entreprise</a> ou <a href="#devis">demandez un devis personnalisé</a>.</p>
       </div>
     </section>
 
-    <!-- ENTREPRISE -->
-    <section class="section" id="entreprise">
+    <!-- CALCULATEUR -->
+    <section class="section" id="calculateur">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Calculateur de prix</span>
+          <h2>Calculez votre prix en 10 secondes</h2>
+          <p>Choisissez le produit, la quantité et les options. Le prix exact s'affiche tout de suite, avec les remises par volume.</p>
+        </div>
+        <div class="calc-card reveal">
+          <div class="calc-form">
+            <div class="form-row">
+              <div class="field">
+                <label for="calcProduct">Produit</label>
+                <select id="calcProduct"></select>
+              </div>
+              <div class="field">
+                <label for="calcQty">Quantité</label>
+                <input id="calcQty" type="number" min="1" max="100000" step="1" value="1" inputmode="numeric">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="calcDesign">Design</label>
+                <select id="calcDesign">
+                  <option value="fourni">J'envoie mon visuel (image ou PDF) — offert</option>
+                  <option value="creation">Création d'un design par notre atelier</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="calcDelivery">Livraison</label>
+                <select id="calcDelivery">
+                  <option value="retrait">Retrait à l'atelier — gratuit</option>
+                  <option value="livraison">Livraison dans les 58 wilayas</option>
+                </select>
+              </div>
+            </div>
+            <label class="check-row calc-check"><input type="checkbox" id="calcExpress"> Commande express 48h (priorité de production)</label>
+            <div class="calc-hint" id="calcHint"></div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-lg" id="calcAdd" type="button">Ajouter au panier</button>
+              <button class="btn btn-outline btn-lg" id="calcOrder" type="button">Commander maintenant</button>
+            </div>
+          </div>
+          <aside class="calc-result" aria-live="polite">
+            <h3>Votre prix</h3>
+            <ul class="calc-lines" id="calcLines"></ul>
+            <div class="calc-total"><span>Total</span><strong id="calcTotal">—</strong></div>
+            <p class="calc-save" id="calcSave" hidden></p>
+            <p class="calc-note">Prix TTC en dinars. Le paiement se fait à la livraison. Le prix final est confirmé après validation de la maquette.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENTREPRISE / PRO -->
+    <section class="section section-alt" id="entreprise">
       <div class="container">
         <div class="enterprise-card reveal">
           <div class="enterprise-main">
-            <span class="eyebrow">Offre Entreprise</span>
-            <h2 id="enterpriseTitle">Une offre Entreprise, pensée pour vos volumes</h2>
-            <p id="enterpriseText">Équipez vos collaborateurs, vos clients et vos événements. Nous gérons le stock, les tailles, les maquettes et les livraisons pour vous.</p>
+            <span class="eyebrow">Offre Pro Entreprise</span>
+            <h2 id="enterpriseTitle">Une offre Pro, pensée pour les entreprises</h2>
+            <p id="enterpriseText">Équipez vos collaborateurs, vos clients et vos événements. Nous gérons les maquettes, les tailles et les livraisons pour vous.</p>
             <ul class="enterprise-features" id="enterpriseFeatures"></ul>
             <div class="enterprise-actions">
-              <a href="#devis" class="btn btn-primary btn-lg" data-fill-type="Entreprise">Demander une offre Entreprise</a>
-              <a href="#devis" class="btn btn-outline btn-lg">Parler à un conseiller</a>
+              <a href="#devis" class="btn btn-primary btn-lg" data-fill-type="Entreprise" data-fill-plan="Entreprise">Demander une offre Pro</a>
+              <a href="#calculateur" class="btn btn-outline btn-lg">Estimer mon budget</a>
             </div>
           </div>
           <div class="enterprise-side">
             <h3>Prix dégressifs par volume</h3>
             <ul class="tiers" id="enterpriseTiers"></ul>
             <div class="enterprise-price">
-              <small>À partir de</small>
-              <strong>24 900 <span>DA</span></strong>
-              <span>pour un pack entreprise de 50 pièces</span>
+              <small>Pack Entreprise</small>
+              <strong>dès 24 900 <span>DA</span></strong>
+              <span>pour 20 mugs personnalisés avec votre logo</span>
+            </div>
+          </div>
+        </div>
+        <div class="pro-strip reveal" id="proStrip"></div>
+      </div>
+    </section>
+
+    <!-- ACADEMIE -->
+    <section class="section" id="academie">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Académie HeatPrint</span>
+          <h2 id="businessTitle">Le business de la personnalisation, expliqué simplement</h2>
+          <p id="businessText"></p>
+        </div>
+        <div class="facts-grid reveal" id="businessFacts"></div>
+        <div class="process-grid academy-steps">
+          <ol class="steps reveal" id="businessSteps"></ol>
+          <div class="process-visual reveal">
+            <img src="/assets/atelier.jpg" alt="Atelier d'impression thermique" loading="lazy">
+            <div class="process-badge">
+              <strong>100%</strong>
+              <span>des guides et vidéos sont inclus</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- PROCESS -->
+    <section class="section section-alt" id="process">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Comment ça marche</span>
+          <h2>De votre panier à votre objet, en 4 étapes</h2>
+        </div>
+        <div class="steps-row">
+          <div class="step-card reveal"><span class="step-num">01</span><h3>Composez votre panier</h3><p>Choisissez un design, un pack ou calculez votre prix. Ajoutez tout au panier.</p></div>
+          <div class="step-card reveal"><span class="step-num">02</span><h3>Envoyez votre commande</h3><p>Le formulaire reprend votre panier. Ajoutez votre image ou votre PDF si besoin.</p></div>
+          <div class="step-card reveal"><span class="step-num">03</span><h3>Validation de la maquette</h3><p>Nous confirmons le prix et vous approuvez le rendu final avant l'impression.</p></div>
+          <div class="step-card reveal"><span class="step-num">04</span><h3>Impression & livraison</h3><p>Production soignée, retrait à l'atelier ou livraison dans les 58 wilayas.</p></div>
+        </div>
+      </div>
+    </section>
+
     <!-- FAQ -->
-    <section class="section section-alt" id="faq">
+    <section class="section" id="faq">
       <div class="container narrow">
         <div class="section-head reveal">
           <span class="eyebrow">FAQ</span>
           <h2>Questions fréquentes</h2>
         </div>
         <div class="faq-list reveal">
-          <details open><summary>Quels fichiers puis-je envoyer ?</summary><p>Une image (JPG, PNG, WEBP) ou un PDF. Pour un meilleur résultat, envoyez un fichier de bonne qualité (300 DPI si possible). Vous pouvez joindre jusqu'à 5 fichiers dans le formulaire.</p></details>
-          <details><summary>Quel est le délai de production ?</summary><p>Le devis arrive sous 24h ouvrées. La production prend ensuite 48h à 72h selon la quantité. Un délai express est possible sur demande.</p></details>
-          <details><summary>Puis-je commander une seule pièce ?</summary><p>Oui. Le pack Essentiel commence à 1 pièce. Les prix baissent avec la quantité.</p></details>
-          <details><summary>Livrez-vous partout en Algérie ?</summary><p>Oui, nous livrons dans les 58 wilayas. Le retrait à l'atelier est aussi possible.</p></details>
-          <details><summary>Comment se passe le paiement ?</summary><p>Paiement à la livraison pour les particuliers. Virement ou facture pour les entreprises.</p></details>
+          <details open><summary>Comment commander ?</summary><p>Ajoutez des designs, des packs ou un produit calculé au panier, puis cliquez sur « Passer la commande ». Le formulaire reprend votre panier. Nous vous répondons sous 24h pour confirmer le prix et la maquette.</p></details>
+          <details><summary>Quels fichiers puis-je envoyer ?</summary><p>Une image (JPG, PNG, WEBP) ou un PDF. Pour un meilleur résultat, envoyez un fichier de bonne qualité (300 DPI si possible). Vous pouvez joindre jusqu'à 5 fichiers dans le formulaire.</p></details>
+          <details><summary>Comment le prix est-il calculé ?</summary><p>Le calculateur applique le prix du produit, la remise par volume (dès 50 pièces : −15 %, dès 200 : −25 %, dès 500 : −35 %), la création de design, l'express et la livraison. Le total s'affiche avant d'ajouter au panier.</p></details>
+          <details><summary>Puis-je commander une seule pièce ?</summary><p>Oui. Le pack Essentiel commence à 1 pièce à 1 900 DA. Les prix baissent avec la quantité.</p></details>
+          <details><summary>Livrez-vous partout en Algérie ?</summary><p>Oui, nous livrons dans les 58 wilayas. Le retrait à l'atelier est aussi possible. Le paiement se fait à la livraison.</p></details>
           <details><summary>Travaillez-vous avec les entreprises ?</summary><p>Oui : goodies, tenues de travail, objets publicitaires, événements. Vous aurez un chargé de compte dédié, une facture et des prix dégressifs.</p></details>
         </div>
       </div>
     </section>
 
     <!-- CONTACT / DEVIS -->
-    <section class="section" id="devis">
+    <section class="section section-alt" id="devis">
       <div class="container contact-grid">
         <div class="contact-info reveal">
-          <span class="eyebrow">Contact</span>
-          <h2>Demandez votre devis gratuit</h2>
+          <span class="eyebrow">Contact & commande</span>
+          <h2>Envoyez votre commande ou votre demande</h2>
           <p class="lead-sm">Remplissez le formulaire. Nous recevons votre demande immédiatement sur notre espace admin, sur Discord et par email.</p>
-          <ul class="contact-list">
-            <li><span class="ci">📞</span><div><small>Téléphone</small><a id="contactPhone" href="#">—</a></div></li>
-            <li><span class="ci">💬</span><div><small>WhatsApp</small><a id="contactWhatsApp" href="#" target="_blank" rel="noopener">—</a></div></li>
-            <li><span class="ci">✉️</span><div><small>Email</small><a id="contactEmail" href="#">—</a></div></li>
-            <li><span class="ci">📍</span><div><small>Adresse</small><span id="contactAddress">—</span></div></li>
-            <li><span class="ci">🕘</span><div><small>Horaires</small><span id="contactHours">—</span></div></li>
-          </ul>
+          <ul class="contact-list" id="contactList"></ul>
         </div>
 
         <div class="form-card reveal">
@@ -277,8 +370,8 @@
               </div>
             </div>
             <div class="field">
-              <label for="f-message">Décrivez votre projet *</label>
-              <textarea id="f-message" name="message" rows="4" required placeholder="Type d'article, tailles, couleurs, texte à imprimer, occasion..."></textarea>
+              <label for="f-message">Votre commande ou votre projet *</label>
+              <textarea id="f-message" name="message" rows="5" required placeholder="Type d'article, tailles, couleurs, texte à imprimer, occasion..."></textarea>
             </div>
             <div class="field">
               <label>Votre fichier (image ou PDF)</label>
@@ -313,31 +406,57 @@
         <p id="footerText">HeatPrint DZ — Impression thermique, personnalisation et objets publicitaires en Algérie.</p>
       </div>
       <div>
-        <h4>Navigation</h4>
-        <ul><li><a href="#services">Services</a></li><li><a href="#catalogue">Catalogue</a></li><li><a href="#tarifs">Tarifs</a></li><li><a href="#entreprise">Entreprises</a></li><li><a href="#devis">Devis gratuit</a></li></ul>
+        <h4>Boutique</h4>
+        <ul><li><a href="#boutique">Designs</a></li><li><a href="#promos">Promotions</a></li><li><a href="#packs">Packs & prix</a></li><li><a href="#calculateur">Calculateur de prix</a></li><li><a href="#entreprise">Pro / Entreprise</a></li></ul>
       </div>
       <div>
         <h4>Contact</h4>
         <ul>
-          <li><a id="footerPhone" href="#">—</a></li>
-          <li><a id="footerEmail" href="#">—</a></li>
+          <li><span id="footerPhones">—</span></li>
+          <li><span id="footerEmails">—</span></li>
           <li><span id="footerAddress">—</span></li>
           <li><span id="footerHours">—</span></li>
         </ul>
       </div>
       <div>
         <h4>Espace gérant</h4>
-        <ul><li><a href="/admin">Tableau de bord admin</a></li></ul>
-        <p class="footer-small">Suivi des demandes, réglages du webhook Discord et des emails.</p>
+        <ul><li><a href="/admin">Tableau de bord admin</a></li><li><a href="#academie">Académie</a></li></ul>
+        <p class="footer-small">Gérez la boutique, les designs, les promos, les prix et les demandes.</p>
       </div>
     </div>
     <div class="container footer-bottom">
       <span>© <span id="year">2026</span> <span id="brandName3">HeatPrint DZ</span>. Tous droits réservés.</span>
-      <span>Devis gratuit · Livraison 58 wilayas</span>
+      <span>Paiement à la livraison · 58 wilayas</span>
     </div>
   </footer>
 
-  <a href="#devis" class="mobile-cta" id="mobileCta">Devis gratuit</a>
+  <!-- CART DRAWER -->
+  <div class="cart-overlay" id="cartOverlay" hidden></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Panier" hidden>
+    <div class="cart-head">
+      <h3>Votre panier <span id="cartCount2">0</span></h3>
+      <button class="cart-close" id="cartClose" aria-label="Fermer le panier">×</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-foot">
+      <div class="cart-total"><span>Total estimé</span><strong id="cartTotal">0 DA</strong></div>
+      <button class="btn btn-primary btn-lg btn-block" id="cartCheckout">Passer la commande <span aria-hidden="true">→</span></button>
+      <button class="link-btn cart-clear" id="cartClear" type="button">Vider le panier</button>
+      <p class="cart-note">Paiement à la livraison. Le prix final est confirmé après validation de la maquette.</p>
+    </div>
+  </aside>
+
+  <!-- TEMPLATE MODAL -->
+  <div class="tpl-modal" id="tplModal" hidden>
+    <div class="tpl-backdrop" data-close-tpl></div>
+    <div class="tpl-modal-card" role="dialog" aria-modal="true" aria-label="Aperçu du design">
+      <button class="cart-close tpl-close" data-close-tpl aria-label="Fermer">×</button>
+      <div id="tplModalBody"></div>
+    </div>
+  </div>
+
+  <button type="button" class="mobile-cta" id="mobileCta">🛒 Panier · <span id="mobileCartCount">0</span></button>
+  <script src="/data/catalogue.js"></script>
   <script src="/js/app.js"></script>
 </body>
 </html>

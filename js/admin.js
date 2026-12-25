@@ -78,9 +78,22 @@
     status.className = "form-status"; status.textContent = "";
     btn.disabled = true; btn.textContent = "Connexion…";
     try {
-      const data = await api("login", { body: { password } });
-      token = data.token;
-      sessionStorage.setItem(TOKEN_KEY, token);
+      let data = null, lastErr = null;
+      for (let i = 0; i < 3 && !data; i++) {
+        try { data = await api("login", { body: { password } }); }
+        catch (err) {
+          lastErr = err;
+          if (!err.offline) break;
+          await new Promise((r) => setTimeout(r, 900));
+        }
+      }
+      if (!data) throw lastErr;
+      if (data.token) {
+        token = data.token;
+        sessionStorage.setItem(TOKEN_KEY, token);
+        sessionStorage.removeItem("hp_offline_admin");
+        offline = false;
+      }
       $("#loginPassword").value = "";
       showApp();
     } catch (err) {
@@ -116,6 +129,13 @@
   function localRequests() { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); }
 
   async function loadAll() {
+    if (offline) {
+      requests = localRequests();
+      settings = localSettings();
+      $("#offlineBanner").hidden = false;
+      renderAll();
+      return;
+    }
     try {
       const data = await api("list");
       requests = data.requests || [];

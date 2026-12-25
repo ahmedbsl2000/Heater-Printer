@@ -1,10 +1,10 @@
 // POST /api/submit — receive a quote request (multipart/form-data with optional image/PDF files).
 import crypto from "node:crypto";
 import {
-  db, getSettings, postDiscord, requestEmailHtml, requestSummary, sendMail, json, esc, cloudinaryConfig, uploadToCloudinary
+  db, getSettings, postDiscord, requestEmailHtml, requestSummary, sendMail, json, esc, cloudinaryConfig, uploadToCloudinary, trackUpload
 } from "./_lib.mjs";
 
-export default async (req) => {
+async function handle(req) {
   if (req.method !== "POST") return json({ ok: false, error: "Méthode non autorisée" }, 405);
 
   let form;
@@ -58,6 +58,7 @@ export default async (req) => {
       try {
         const up = await uploadToCloudinary(settings, file, { folder: (((settings.cloudinary || {}).folder || "heatprint") + "/demandes") });
         files.push({ key: "", url: up.url, provider: "cloudinary", name, size: file.size, type: file.type || "", publicId: up.publicId });
+        await trackUpload("cloudinary", up.bytes || file.size, "demande");
         continue;
       } catch (err) {
         console.error("Cloudinary upload failed, fallback to Blobs:", err.message);
@@ -68,6 +69,7 @@ export default async (req) => {
       metadata: { name, type: file.type || "application/octet-stream", size: file.size }
     });
     files.push({ key, provider: "blobs", name, size: file.size, type: file.type || "" });
+    await trackUpload("blobs", file.size, "demande");
   }
 
   const request = { id, ref, createdAt: new Date().toISOString(), status: "nouveau", fields, files, source: "site" };
@@ -124,6 +126,15 @@ export default async (req) => {
   }
 
   return json({ ok: true, ref, id, discord: discordOk, email: mailOk });
+}
+
+export default async (req) => {
+  try {
+    return await handle(req);
+  } catch (err) {
+    console.error("Submit error:", err && (err.stack || err.message));
+    return json({ ok: false, error: "Erreur serveur : " + String((err && err.message) || "inconnue").slice(0, 200) }, 500);
+  }
 };
 
 export const config = { path: "/api/submit" };

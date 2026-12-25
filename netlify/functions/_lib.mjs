@@ -13,21 +13,91 @@ export function db() {
 }
 
 export async function getSettings() {
+  // Une erreur de base de données doit remonter (erreur claire dans l'admin),
+  // pas retomber sur les réglages par défaut (mot de passe par défaut).
+  let raw = {};
   try {
-    const raw = (await db().get("settings", { type: "json" })) || {};
-    const merged = { ...DEFAULT_SETTINGS, ...raw };
-    for (const k of ARRAY_KEYS) if (!Array.isArray(raw[k]) || !raw[k].length) merged[k] = DEFAULT_SETTINGS[k];
-    for (const k of OBJECT_KEYS) {
-      merged[k] = raw[k] && typeof raw[k] === "object" ? { ...DEFAULT_SETTINGS[k], ...raw[k] } : DEFAULT_SETTINGS[k];
-    }
-    return merged;
-  } catch {
-    return { ...DEFAULT_SETTINGS };
+    raw = (await db().get("settings", { type: "json" })) || {};
+  } catch (err) {
+    console.error("Blobs getSettings failed:", err && err.message);
+    throw new Error("Base de données indisponible (Netlify Blobs). Réessayez dans quelques secondes.");
   }
+  const merged = { ...DEFAULT_SETTINGS, ...raw };
+  for (const k of ARRAY_KEYS) if (!Array.isArray(raw[k]) || !raw[k].length) merged[k] = DEFAULT_SETTINGS[k];
+  for (const k of OBJECT_KEYS) {
+    merged[k] = raw[k] && typeof raw[k] === "object" ? { ...DEFAULT_SETTINGS[k], ...raw[k] } : DEFAULT_SETTINGS[k];
+  }
+  return merged;
 }
 
 export async function saveSettings(settings) {
-  await db().setJSON("settings", settings);
+  try {
+    await db().setJSON("settings", settings);
+  } catch (err) {
+    console.error("Blobs saveSettings failed:", err && err.message);
+    throw new Error("Enregistrement impossible : base de données indisponible (Netlify Blobs). Réessayez.");
+  }
+}
+
+// Suivi (tracking) des médias envoyés : Cloudinary et Netlify Blobs.
+// Un enregistrement séparé des réglages : rien ne se perd si on change de stockage.
+const TRACK_KEY = "storage-track";
+const EMPTY_TRACK = () => ({
+  cloudinary: { count: 0, bytes: 0, lastAt: "" },
+  blobs: { count: 0, bytes: 0, lastAt: "" },
+  last: null
+});
+
+function normalizeTrack(raw) {
+  const t = EMPTY_TRACK();
+  if (!raw || typeof raw !== "object") return t;
+  for (const p of ["cloudinary", "blobs"]) {
+    const s = raw[p] || {};
+    t[p] = { count: Math.max(0, Number(s.count) || 0), bytes: Math.max(0, Number(s.bytes) || 0), lastAt: String(s.lastAt || "") };
+  }
+  const l = raw.last;
+  if (l && typeof l === "object") {
+    t.last = {
+      provider: l.provider === "cloudinary" ? "cloudinary" : "blobs",
+      kind: String(l.kind || "media").slice(0, 30),
+      bytes: Math.max(0, Math.round(Number(l.bytes) || 0)),
+      at: String(l.at || "")
+    };
+  }
+  return t;
+}
+
+export async function getStorageStats() {
+  try {
+    return normalizeTrack(await db().get(TRACK_KEY, { type: "json" }));
+  } catch (err) {
+    console.error("Blobs getStorageStats failed:", err && err.message);
+    return EMPTY_TRACK();
+  }
+}
+
+// Compteur « au mieux » : un échec de suivi ne bloque jamais un envoi.
+export async function trackUpload(provider, bytes, kind = "media") {
+  const p = provider === "cloudinary" ? "cloudinary" : "blobs";
+  const size = Math.max(0, Math.round(Number(bytes) || 0));
+  const now = new Date().toISOString();
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const store = db();
+      // Lecture stricte : si la lecture échoue, on réessaie au lieu d'écrire des compteurs à zéro.
+      const t = normalizeTrack(await store.get(TRACK_KEY, { type: "json" }));
+      t[p].count += 1;
+      t[p].bytes += size;
+      t[p].lastAt = now;
+      t.last = { provider: p, kind: String(kind || "media").slice(0, 30), bytes: size, at: now };
+      await store.setJSON(TRACK_KEY, t);
+      return t;
+    } catch (err) {
+      console.error("Blobs trackUpload failed:", err && err.message);
+      if (attempt < 2) await new Promise((r) => setTimeout(r, 250));
+    }
+  }
+  return null;
 }
 
 export function publicSettings(settings) {

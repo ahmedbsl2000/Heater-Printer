@@ -2,7 +2,8 @@
 import crypto from "node:crypto";
 import {
   db, getSettings, saveSettings, checkPassword, makeToken, verifyToken, getToken,
-  hashPassword, sendMail, postDiscord, json, esc, requestSummary, cloudinaryConfig, uploadToCloudinary
+  hashPassword, sendMail, postDiscord, json, esc, requestSummary, cloudinaryConfig, uploadToCloudinary,
+  getStorageStats, trackUpload
 } from "./_lib.mjs";
 
 const ALLOWED_KEYS = [
@@ -118,7 +119,7 @@ async function listRequests() {
   return items.filter(Boolean).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
 }
 
-export default async (req) => {
+async function handle(req) {
   const url = new URL(req.url);
   const action = url.searchParams.get("action") || "";
 
@@ -133,17 +134,22 @@ export default async (req) => {
     const okTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
     if (!okTypes.includes(file.type)) return json({ ok: false, error: "Image JPG, PNG, WEBP ou GIF uniquement." }, 400);
     if (file.size > 4 * 1024 * 1024) return json({ ok: false, error: "Image trop lourde (4 Mo max)." }, 400);
+    let cloudError = "";
     if (cloudinaryConfig(settings)) {
       try {
-        const up = await uploadToCloudinary(settings, file);
+        const up = await uploadToCloudinary(settings, file, { folder: (((settings.cloudinary || {}).folder || "heatprint") + "/admin") });
+        await trackUpload("cloudinary", up.bytes || file.size, "admin");
         return json({ ok: true, url: up.url, provider: "cloudinary", publicId: up.publicId });
       } catch (err) {
-        return json({ ok: false, error: err.message }, 502);
+        // Cloudinary en panne ou clés invalides : on enregistre quand même dans Netlify Blobs.
+        console.error("Cloudinary upload failed, fallback to Blobs:", err.message);
+        cloudError = err.message;
       }
     }
     const key = `file/media/${crypto.randomUUID()}`;
     await db().set(key, await file.arrayBuffer(), { metadata: { name: String(file.name || "image").slice(0, 120), type: file.type, size: file.size } });
-    return json({ ok: true, url: "/api/file?k=" + encodeURIComponent(key), provider: "blobs" });
+    await trackUpload("blobs", file.size, "admin");
+    return json({ ok: true, url: "/api/file?k=" + encodeURIComponent(key), provider: "blobs", fallback: Boolean(cloudError), warning: cloudError || undefined });
   }
 
   const body = req.method === "GET" ? {} : await req.json().catch(() => ({}));
@@ -159,7 +165,7 @@ export default async (req) => {
   if (!verifyToken(settings, token)) return json({ ok: false, error: "Session expirée. Reconnectez-vous." }, 401);
 
   if (action === "list") {
-    return json({ ok: true, requests: await listRequests(), settings });
+    return json({ ok: true, requests: await listRequests(), settings, storage: await getStorageStats() });
   }
 
   if (action === "update" && req.method === "POST") {
@@ -258,7 +264,8 @@ export default async (req) => {
       const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
       const testFile = { name: "test.png", type: "image/png", size: png.length, arrayBuffer: async () => png };
       const up = await uploadToCloudinary(settings, testFile, { folder: (((settings.cloudinary || {}).folder || "heatprint") + "/test") });
-      return json({ ok: true, url: up.url });
+      await trackUpload("cloudinary", up.bytes || png.length, "test");
+      return json({ ok: true, url: up.url, storage: await getStorageStats() });
     } catch (err) {
       return json({ ok: false, error: err.message }, 502);
     }
@@ -270,6 +277,15 @@ export default async (req) => {
   }
 
   return json({ ok: false, error: "Action inconnue" }, 404);
+}
+
+export default async (req) => {
+  try {
+    return await handle(req);
+  } catch (err) {
+    console.error("Admin API error:", err && (err.stack || err.message));
+    return json({ ok: false, error: "Erreur serveur : " + String((err && err.message) || "inconnue").slice(0, 200) }, 500);
+  }
 };
 
 export const config = { path: "/api/admin" };

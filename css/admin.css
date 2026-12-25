@@ -16,6 +16,15 @@
 .back-link { font-size: 0.86rem; color: var(--muted); font-weight: 500; }
 .back-link:hover { color: var(--accent); }
 .login-card .form-status { margin-top: 12px; }
+.login-card .field { margin-bottom: 14px; }
+.login-card .field label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+.login-card .field input[type="password"], .login-card .field input[type="text"] {
+  width: 100%; padding: 13px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: #fbfaf7;
+  font: inherit; font-size: 1rem; color: var(--ink);
+}
+.login-card .field input:focus { outline: none; border-color: var(--accent); background: #fff; box-shadow: 0 0 0 4px rgba(255,91,26,0.12); }
+.form-status { overflow-wrap: anywhere; }
+.notif-item small { overflow-wrap: anywhere; }
 
 /* App layout */
 .admin-app { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
@@ -152,15 +161,26 @@ textarea { font-family: var(--font-body); }
 
 @media (max-width: 900px) {
   .admin-app { grid-template-columns: 1fr; }
-  .admin-sidebar { position: static; height: auto; flex-direction: row; align-items: center; padding: 10px 14px; gap: 10px; overflow-x: auto; }
+  .admin-sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 14px 12px; gap: 8px 10px; overflow: visible; }
+  .admin-sidebar .admin-brand { margin: 0; }
   .admin-sidebar .admin-brand strong { display: none; }
-  .admin-nav { display: flex; gap: 4px; }
-  .admin-nav button { white-space: nowrap; padding: 9px 12px; }
+  .admin-nav { order: 3; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .admin-nav button { padding: 9px 10px; font-size: 0.82rem; line-height: 1.2; white-space: normal; min-width: 0; text-align: left; }
   .admin-nav button span { display: none; }
   .sidebar-foot { margin: 0 0 0 auto; display: flex; gap: 12px; padding: 0; white-space: nowrap; }
   .admin-main { padding: 22px 5% 60px; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
   .detail-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .login-screen { padding: 16px; }
+  .login-card { padding: 22px 18px; border-radius: 20px; }
+  .login-card h1 { font-size: 1.55rem; }
+  .login-card .admin-brand { margin-bottom: 18px; }
+  .admin-main { padding: 18px 14px 50px; }
+  .panel { padding: 16px; }
+  .stats-grid { gap: 10px; }
+  .stat-card { padding: 14px; }
 }
 /* Boutique & académie editors */
 .help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

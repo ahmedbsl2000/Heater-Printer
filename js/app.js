@@ -14,7 +14,6 @@
   const CATALOG = window.HP_CATALOGUE || {};
   const DEFAULT_CALC = BASE.calc;
 
-  const LOCAL_KEY = "hp_local_requests";
   const CART_KEY = "hp_cart";
   let settings = Object.assign({}, BASE, CATALOG, { calc: Object.assign({}, DEFAULT_CALC, CATALOG.calc || {}) });
   let selectedFiles = [];
@@ -31,16 +30,17 @@
   /* ---------- Load settings ---------- */
   async function loadConfig() {
     try {
-      const res = await fetch("/api/config", { headers: { accept: "application/json" } });
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 12000);
+      let res;
+      try {
+        res = await fetch("/api/config", { headers: { accept: "application/json" }, cache: "no-store", signal: ctrl.signal });
+      } finally { clearTimeout(timer); }
       if (!res.ok) throw new Error("no api");
       const data = await res.json();
       if (data && data.settings) settings = Object.assign({}, settings, data.settings, { calc: Object.assign({}, DEFAULT_CALC, data.settings.calc || {}) });
     } catch {
-      // Pas de backend (aperçu statique) : on reprend les réglages enregistrés en mode local par l'admin.
-      try {
-        const ls = JSON.parse(localStorage.getItem("hp_local_settings") || "null");
-        if (ls && typeof ls === "object") settings = Object.assign({}, settings, ls, { calc: Object.assign({}, DEFAULT_CALC, ls.calc || {}) });
-      } catch {}
+      // Pas de serveur : le catalogue intégré (data/catalogue.js) reste affiché.
     }
     if (!Array.isArray(settings.templates) || !settings.templates.length) settings.templates = CATALOG.templates || [];
     if (!Array.isArray(settings.products) || !settings.products.length) settings.products = CATALOG.products || [];
@@ -255,13 +255,13 @@
   /* ---------- Panier ---------- */
   function loadCart() {
     try {
-      const raw = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+      const raw = JSON.parse(sessionStorage.getItem(CART_KEY) || "[]");
       cart = Array.isArray(raw) ? raw.filter((l) => l && l.key && typeof l.price === "number" && l.qty > 0) : [];
     } catch { cart = []; }
   }
   function cartCount() { return cart.reduce((n, l) => n + l.qty, 0); }
   function cartTotal() { return cart.reduce((n, l) => n + l.price * l.qty, 0); }
-  function saveCart() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {} renderCart(); }
+  function saveCart() { try { sessionStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {} renderCart(); }
 
   function addToCart(item, opts = {}) {
     const qty = Math.max(1, parseInt(item.qty, 10) || 1);
@@ -550,27 +550,6 @@
     statusEl.className = "form-status " + (type || "info");
   }
 
-  function fileToDataUrl(file) {
-    return new Promise((resolve) => {
-      if (file.size > 1.5 * 1024 * 1024) return resolve(null);
-      const r = new FileReader();
-      r.onload = () => resolve(r.result);
-      r.onerror = () => resolve(null);
-      r.readAsDataURL(file);
-    });
-  }
-
-  async function saveLocalFallback(fields, files) {
-    const stored = JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]");
-    const id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
-    const storedFiles = [];
-    for (const f of files) storedFiles.push({ name: f.name, size: f.size, type: f.type, dataUrl: await fileToDataUrl(f) });
-    const ref = "LOCAL-" + id.slice(0, 5).toUpperCase();
-    stored.unshift({ id, ref, createdAt: new Date().toISOString(), status: "nouveau", fields, files: storedFiles, source: "local" });
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(stored));
-    return ref;
-  }
-
   if (form) {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -603,28 +582,26 @@
 
       let done = false;
       try {
-        const res = await fetch("/api/submit", { method: "POST", body: payload });
-        if (res.status === 404 || res.status === 405) throw new Error("offline");
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 45000);
+        let res;
+        try {
+          res = await fetch("/api/submit", { method: "POST", body: payload, signal: ctrl.signal });
+        } finally { clearTimeout(timer); }
         const ct = res.headers.get("content-type") || "";
-        if (!ct.includes("application/json")) throw new Error("offline");
+        if (!ct.includes("application/json")) throw new Error("Réponse invalide du serveur (HTTP " + res.status + "). Réessayez dans quelques secondes.");
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.error || "Une erreur est survenue. Merci de réessayer.");
         successText.textContent = "Merci " + fields.name.split(" ")[0] + " ! Nous avons reçu votre demande et nous vous répondons sous 24h ouvrées.";
         successRef.textContent = "Référence : " + data.ref;
         done = true;
       } catch (err) {
-        if (err && err.message && err.message !== "offline" && !/fetch|network|Failed/i.test(err.message)) {
-          showStatus(err.message, "error");
-        } else {
-          try {
-            const ref = await saveLocalFallback(fields, selectedFiles);
-            successText.textContent = "Votre demande est enregistrée dans l'administration locale de ce site. Elle reste visible dans l'espace admin (mode hors ligne).";
-            successRef.textContent = "Référence : " + ref;
-            done = true;
-          } catch {
-            showStatus("Impossible d'envoyer la demande. Merci de réessayer.", "error");
-          }
-        }
+        const msg = err && err.name === "AbortError"
+          ? "Le serveur met trop de temps à répondre. Vérifiez votre connexion, puis réessayez."
+          : (err && err.message && !/fetch|network|Failed to fetch|Load failed/i.test(err.message)
+            ? err.message
+            : "Serveur injoignable. Vérifiez votre connexion internet, puis réessayez.");
+        showStatus(msg, "error");
       }
 
       submitBtn.disabled = false;

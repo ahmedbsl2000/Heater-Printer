@@ -6,8 +6,7 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const TOKEN_KEY = "hp_admin_token";
-  const LOCAL_KEY = "hp_local_requests";
-  const LOCAL_SETTINGS_KEY = "hp_local_settings";
+  const API_TIMEOUT = 20000;
   const STATUS_LABELS = { "nouveau": "Nouveau", "en cours": "En cours", "repondu": "Répondu", "termine": "Terminé", "annule": "Annulé" };
 
   const CATALOG = window.HP_CATALOGUE || {};
@@ -16,8 +15,7 @@
   let token = sessionStorage.getItem(TOKEN_KEY) || "";
   let requests = [];
   let settings = null;
-  let offline = false;
-  let activeModalId = null;
+  let storage = null;
 
   function toast(msg, type) {
     const t = $("#toast");
@@ -28,47 +26,81 @@
   }
   const clone = (o) => JSON.parse(JSON.stringify(o));
 
-  function localSettings() {
-    let saved = {};
-    try { saved = JSON.parse(localStorage.getItem(LOCAL_SETTINGS_KEY) || "{}"); } catch {}
-    const base = clone(DEFAULTS);
-    const out = Object.assign(base, saved);
-    out.calc = Object.assign({}, DEFAULTS.calc, saved.calc || {});
-    out.business = Object.assign({}, DEFAULTS.business, saved.business || {});
-    for (const k of ["templates", "promos", "products", "resources", "services", "pricing", "enterpriseTiers", "enterpriseFeatures", "proFeatures"]) {
-      if (!Array.isArray(out[k])) out[k] = clone(DEFAULTS[k] || []);
+  function apiUrl(action) {
+    return "/api/admin?action=" + encodeURIComponent(action);
+  }
+
+  function networkHelp() {
+    if (location.protocol === "file:") {
+      return "Ce fichier est ouvert directement depuis votre ordinateur. Ouvrez plutôt l'adresse du site : https://bsl-heater-printing.netlify.app/admin";
     }
-    return out;
+    return "Serveur injoignable. Vérifiez votre connexion internet, puis réessayez.";
+  }
+
+  async function fetchWithTimeout(url, opts = {}, ms = API_TIMEOUT) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+      return await fetch(url, { ...opts, signal: ctrl.signal, cache: "no-store" });
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   async function api(action, options = {}) {
-    const opts = { method: options.method || "GET", headers: { ...(options.headers || {}) } };
-    if (token) opts.headers.Authorization = "Bearer " + token;
+    const opts = { method: options.method || (options.body !== undefined ? "POST" : "GET"), headers: { ...(options.headers || {}) } };
+    if (token && !options.noAuth) opts.headers.Authorization = "Bearer " + token;
     if (options.body !== undefined) {
       opts.headers["content-type"] = "application/json";
-      opts.method = opts.method || "POST";
       opts.body = JSON.stringify(options.body);
     }
     let res;
     try {
-      res = await fetch("/api/admin?action=" + encodeURIComponent(action), opts);
-    } catch {
-      const e = new Error("Serveur injoignable. Vérifiez votre connexion internet, puis réessayez."); e.offline = true; throw e;
+      res = await fetchWithTimeout(apiUrl(action), opts, options.timeout || API_TIMEOUT);
+    } catch (err) {
+      const e = new Error(networkHelp());
+      e.network = true;
+      throw e;
     }
     const ct = res.headers.get("content-type") || "";
-    if (!ct.includes("application/json")) { const e = new Error("Réponse invalide du serveur (HTTP " + res.status + "). Réessayez dans quelques secondes."); e.offline = true; e.status = res.status; throw e; }
-    const data = await res.json();
+    if (!ct.includes("application/json")) {
+      const e = new Error("Réponse invalide du serveur (HTTP " + res.status + "). Réessayez dans quelques secondes.");
+      e.network = true; e.status = res.status; throw e;
+    }
+    let data;
+    try { data = await res.json(); } catch { throw new Error("Réponse illisible du serveur (HTTP " + res.status + ")."); }
     if (res.status === 401 && action !== "login") { logout(); throw new Error(data.error || "Session expirée"); }
-    if (!res.ok || data.ok === false) throw new Error(data.error || "Erreur serveur");
+    if (!res.ok || data.ok === false) throw new Error(data.error || ("Erreur serveur (HTTP " + res.status + ")"));
     return data;
   }
 
+  // Réveille la fonction Netlify et affiche l'état du serveur sur la page de connexion.
+  async function pingBackend() {
+    const el = $("#backendState");
+    if (!el) return;
+    if (location.protocol === "file:") {
+      el.className = "form-status error";
+      el.textContent = "Page ouverte depuis votre ordinateur (fichier local). Ouvrez https://bsl-heater-printing.netlify.app/admin";
+      return;
+    }
+    try {
+      const res = await fetchWithTimeout("/api/config", { cache: "no-store" }, 8000);
+      const ct = res.headers.get("content-type") || "";
+      if (!res.ok || !ct.includes("application/json")) throw new Error("bad backend");
+      el.className = "form-status info";
+      el.textContent = "Serveur connecté. Entrez votre mot de passe.";
+    } catch {
+      el.className = "form-status error";
+      el.textContent = "Serveur injoignable pour le moment. Vérifiez votre connexion, puis réessayez.";
+    }
+  }
+
   /* ---------- Login ---------- */
-  function showLogin() { $("#loginScreen").hidden = false; $("#adminApp").hidden = true; }
+  function showLogin() { $("#loginScreen").hidden = false; $("#adminApp").hidden = true; pingBackend(); }
   function showApp() { $("#loginScreen").hidden = true; $("#adminApp").hidden = false; loadAll(); }
   function logout() {
-    token = ""; sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem("hp_offline_admin");
-    offline = false; showLogin();
+    token = ""; sessionStorage.removeItem(TOKEN_KEY);
+    showLogin();
   }
 
   $("#loginForm").addEventListener("submit", async (e) => {
@@ -80,11 +112,11 @@
     try {
       let data = null, lastErr = null;
       for (let i = 0; i < 3 && !data; i++) {
-        try { data = await api("login", { body: { password } }); }
+        try { data = await api("login", { body: { password }, noAuth: true, timeout: 15000 }); }
         catch (err) {
           lastErr = err;
-          if (!err.offline) break;
-          await new Promise((r) => setTimeout(r, 1200));
+          if (!err.network) break;
+          if (i < 2) await new Promise((r) => setTimeout(r, 600));
         }
       }
       if (!data) throw lastErr;
@@ -115,19 +147,18 @@
   $$("[data-goto]").forEach((b) => b.addEventListener("click", () => goTab(b.dataset.goto)));
 
   /* ---------- Data ---------- */
-  function localRequests() { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); }
-
   async function loadAll() {
     try {
       const data = await api("list");
       requests = data.requests || [];
       requests.forEach((r) => knownIds.add(r.id));
       settings = data.settings || clone(DEFAULTS);
+      storage = data.storage || null;
       $("#offlineBanner").hidden = true;
     } catch (err) {
-      if (err.offline) {
+      if (err.network) {
         $("#offlineBanner").hidden = false;
-        $("#offlineBannerText").textContent = err.message + " Vos modifications ne sont pas enregistrées. Cliquez sur « Réessayer ».";
+        $("#offlineBannerText").textContent = err.message;
         return;
       }
       toast(err.message, "error");
@@ -141,22 +172,13 @@
   });
 
   function renderAll() {
-    renderStats(); renderRequests(); renderRecent(); renderNotificationState();
+    renderStats(); renderRequests(); renderRecent(); renderNotificationState(); renderStorageState();
     fillAll();
     const brand = settings?.siteName || "HeatPrint";
     $("#adminBrand").textContent = brand;
   }
 
   async function persist(payload, statusEl, okMsg) {
-    if (offline) {
-      settings = Object.assign({}, settings, payload);
-      if (payload.calc) settings.calc = payload.calc;
-      try { localStorage.setItem(LOCAL_SETTINGS_KEY, JSON.stringify(settings)); } catch { toast("Stockage local plein : réduisez les images.", "error"); return false; }
-      if (statusEl) { statusEl.className = "form-status info"; statusEl.textContent = "Enregistré dans ce navigateur (mode local). Déployez sur Netlify pour publier en ligne."; }
-      toast(okMsg + " (mode local)", "ok");
-      renderAll();
-      return true;
-    }
     try {
       const data = await api("settings", { body: { settings: payload } });
       settings = data.settings;
@@ -195,7 +217,7 @@
     const m = requestMeta(req);
     return `<article class="req-card" data-id="${esc(req.id)}" tabindex="0">
       <div class="req-main">
-        <div class="req-title"><strong>${esc(f.name || "Sans nom")}</strong><span class="badge-status ${statusClass(req.status)}">${esc(STATUS_LABELS[req.status] || req.status || "Nouveau")}</span>${req.source === "local" ? '<span class="badge-status st-local">Local</span>' : ""}</div>
+        <div class="req-title"><strong>${esc(f.name || "Sans nom")}</strong><span class="badge-status ${statusClass(req.status)}">${esc(STATUS_LABELS[req.status] || req.status || "Nouveau")}</span></div>
         <div class="req-meta"><span>📞 ${esc(f.phone || "—")}</span><span>🎯 ${esc(f.service || "—")}</span>${f.quantity ? `<span>📦 ${esc(f.quantity)}</span>` : ""}${f.budget ? `<span>💰 ${esc(f.budget)}</span>` : ""}<span>📅 ${esc(m.date)}</span></div>
         <div class="req-msg">${esc(f.message || "")}</div>
       </div>
@@ -239,27 +261,73 @@
     if (dd) dd.className = "notif-dot " + (discordOn ? "ok" : "off");
     if (de) de.className = "notif-dot " + (emailOn ? "ok" : "off");
     const ds = $("#discordState"), es = $("#emailState");
-    if (ds) ds.textContent = offline ? "Mode local : réglage après déploiement" : (discordOn ? "Actif — nouvelles demandes envoyées sur Discord" : "Non configuré — les demandes restent dans l'admin");
-    if (es) es.textContent = offline ? "Mode local : réglage après déploiement" : (emailOn ? "Actif — notifications vers " + settings.notifyEmail : "Non configuré — les demandes restent dans l'admin");
+    if (ds) ds.textContent = discordOn ? "Actif — nouvelles demandes envoyées sur Discord" : "Non configuré — les demandes restent dans l'admin";
+    if (es) es.textContent = emailOn ? "Actif — notifications vers " + settings.notifyEmail : "Non configuré — les demandes restent dans l'admin";
     renderNotifState();
     const cs = $("#cloudState");
     if (cs) {
-      const cl = (settings && settings.cloudinary) || {};
-      const on = Boolean(cl.cloudName && cl.apiKey && cl.apiSecret);
-      cs.textContent = offline ? "Mode local : réglage après déploiement sur Netlify." : (on ? "Actif — les nouvelles images partent sur Cloudinary (dossier " + (cl.folder || "heatprint") + ")." : "Non configuré — les images restent dans Netlify Blobs.");
+      const folder = ((settings && settings.cloudinary) || {}).folder || "heatprint";
+      cs.textContent = cloudinaryOn()
+        ? "Actif — les nouvelles images partent sur Cloudinary (dossier " + folder + "). Si Cloudinary échoue, l'image est enregistrée automatiquement dans Netlify Blobs."
+        : "Non configuré — les images restent dans Netlify Blobs (stockage gratuit de Netlify).";
+    }
+  }
+
+  function cloudinaryOn() {
+    const cl = (settings && settings.cloudinary) || {};
+    return Boolean(cl.cloudName && cl.apiKey && cl.apiSecret);
+  }
+
+  function fmtBytes(n) {
+    const b = Number(n) || 0;
+    if (b < 1024) return b + " o";
+    if (b < 1024 * 1024) return (b / 1024).toFixed(1) + " Ko";
+    return (b / (1024 * 1024)).toFixed(2) + " Mo";
+  }
+  function fmtWhen(iso) {
+    if (!iso) return "Aucun envoi";
+    const d = new Date(iso);
+    return isNaN(d) ? "—" : d.toLocaleDateString("fr-FR", { day: "2-digit", month: "short" }) + " " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  const EMPTY_STORAGE_PART = { count: 0, bytes: 0, lastAt: "" };
+
+  function renderStorageState() {
+    const t = storage || {};
+    const cloud = t.cloudinary || EMPTY_STORAGE_PART;
+    const blobs = t.blobs || EMPTY_STORAGE_PART;
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    set("storeCloudCount", cloud.count + " envoi(s) · " + fmtBytes(cloud.bytes));
+    set("storeCloudLast", "Dernier envoi : " + fmtWhen(cloud.lastAt));
+    set("storeBlobCount", blobs.count + " envoi(s) · " + fmtBytes(blobs.bytes));
+    set("storeBlobLast", "Dernier envoi : " + fmtWhen(blobs.lastAt));
+    const on = cloudinaryOn();
+    const folder = ((settings && settings.cloudinary) || {}).folder || "heatprint";
+    const mode = $("#storeMode");
+    if (mode) {
+      mode.textContent = on
+        ? "Chemin actuel : Cloudinary (dossier " + folder + "). Repli automatique vers Netlify Blobs si Cloudinary échoue."
+        : "Chemin actuel : Netlify Blobs. Ajoutez les clés Cloudinary dans Paramètres pour activer Cloudinary.";
+    }
+    const dc = $("#dotCloud");
+    if (dc) dc.className = "notif-dot " + (on ? "ok" : "off");
+    const last = $("#storeLast");
+    if (last) {
+      last.textContent = t.last
+        ? "Dernier média : " + (t.last.provider === "cloudinary" ? "Cloudinary" : "Netlify Blobs") + " · " + (t.last.kind || "media") + " · " + fmtBytes(t.last.bytes) + " · " + fmtWhen(t.last.at)
+        : "Aucun média envoyé pour le moment.";
     }
   }
 
   /* ---------- Modal detail ---------- */
   const modal = $("#requestModal");
-  function closeModal() { modal.hidden = true; activeModalId = null; }
+  function closeModal() { modal.hidden = true; }
   $$("[data-close-modal]").forEach((b) => b.addEventListener("click", closeModal));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
 
   function openRequest(id) {
     const req = requests.find((r) => r.id === id);
     if (!req) return;
-    activeModalId = id;
     const f = req.fields || {}, m = requestMeta(req);
     const fileHtml = (req.files || []).length
       ? `<div class="attach-list">${req.files.map((file) => {
@@ -270,7 +338,7 @@
 
     $("#modalBody").innerHTML = `
       <h2>Demande de ${esc(f.name || "client")}</h2>
-      <p class="muted small">${esc(req.ref || "")} · ${esc(m.date)} ${req.source === "local" ? "· enregistrée localement" : ""}</p>
+      <p class="muted small">${esc(req.ref || "")} · ${esc(m.date)}</p>
       <div class="detail-grid">
         <div class="detail-item"><small>Type</small><span>${esc(f.type || "—")}</span></div>
         <div class="detail-item"><small>Service</small><span>${esc(f.service || "—")}</span></div>
@@ -283,7 +351,6 @@
         <div class="detail-item full"><small>Message / commande</small><p>${esc(f.message || "—")}</p></div>
         <div class="detail-item full"><small>Fichiers joints</small>${fileHtml}</div>
       </div>
-      ${offline ? "" : `
       <div class="modal-actions">
         <div class="form-row">
           <div class="field"><label for="m-status">Statut</label>
@@ -300,10 +367,9 @@
           <button class="btn btn-dark" id="m-send">Envoyer l'email</button>` : `<p class="muted small">Ce client n'a pas laissé d'adresse email. Vous pouvez le contacter par téléphone : ${esc(f.phone || "—")}.</p>`}
         </div>
         <button class="btn danger-btn" id="m-delete">Supprimer cette demande</button>
-      </div>`}
+      </div>
     `;
     modal.hidden = false;
-    if (offline) return;
     $("#m-save").addEventListener("click", async () => {
       try {
         await api("update", { body: { id, status: $("#m-status").value, note: $("#m-note").value } });
@@ -389,10 +455,6 @@
   $("#tplAdminSearch")?.addEventListener("input", applyTplFilter);
   $("#tplAdminCat")?.addEventListener("change", applyTplFilter);
 
-  const fileToDataUrl = (file) => new Promise((resolve, reject) => {
-    const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(file);
-  });
-
   document.addEventListener("change", async (e) => {
     const input = e.target.closest("[data-upload]");
     if (!input) return;
@@ -403,35 +465,26 @@
     const thumb = row?.querySelector(".tpl-thumb, .prod-thumb");
     if (!imgInput) return;
     if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) return toast("Image JPG, PNG, WEBP ou GIF uniquement.", "error");
-    if (offline) {
-      if (file.size > 300 * 1024) return toast("Mode local : image de 300 Ko max, ou utilisez une URL.", "error");
-      try {
-        const url = await fileToDataUrl(file);
-        imgInput.value = url; if (thumb) thumb.src = url;
-        toast("Image ajoutée (mode local). Pensez à enregistrer.", "ok");
-      } catch { toast("Lecture impossible.", "error"); }
-      input.value = "";
-      return;
-    }
     if (file.size > 4 * 1024 * 1024) { input.value = ""; return toast("Image trop lourde (4 Mo max).", "error"); }
     const label = input.closest(".upload-btn");
     const old = label ? label.textContent : "";
     if (label) label.firstChild.textContent = "Envoi… ";
     try {
-      const fd = new FormData(); fd.append("file", file, file.name);
-      const res = await fetch("/api/admin?action=upload", { method: "POST", headers: token ? { Authorization: "Bearer " + token } : {}, body: fd });
-      const ct = res.headers.get("content-type") || "";
-      if (!ct.includes("application/json")) throw new Error("offline");
-      const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error(data.error || "Échec de l'envoi");
+      const data = await uploadImage(file);
       imgInput.value = data.url;
       if (thumb) {
         if (thumb.tagName === "IMG") thumb.src = data.url;
         else { const im = document.createElement("img"); im.className = "prod-thumb"; im.alt = ""; im.src = data.url; thumb.replaceWith(im); }
       }
-      toast("Image téléversée" + (data.provider === "cloudinary" ? " sur Cloudinary" : "") + ". Enregistrez pour publier.", "ok");
+      if (data.provider === "cloudinary") {
+        toast("Image téléversée sur Cloudinary. Enregistrez pour publier.", "ok");
+      } else if (data.fallback) {
+        toast("Cloudinary a échoué : image enregistrée dans Netlify Blobs. Enregistrez pour publier.", "ok");
+      } else {
+        toast("Image téléversée dans Netlify Blobs. Enregistrez pour publier.", "ok");
+      }
     } catch (err) {
-      toast(err.message === "offline" ? "Backend non détecté : collez une URL d'image." : err.message, "error");
+      toast(err.message, "error");
     } finally {
       if (label) label.firstChild.textContent = old; input.value = "";
     }
@@ -576,7 +629,7 @@
       const type = r.type || "guide";
       if (type === "video") {
         return `<article class="res-card res-video">
-          <video controls preload="metadata" playsinline src="${esc(r.url)}"></video>
+          <video controls preload="none" playsinline src="${esc(r.url)}"></video>
           <div class="res-body"><span class="res-tag">${esc(r.icon || "🎬")} ${esc(r.tag || "Vidéo")}</span><h3>${esc(r.title)}</h3><p>${esc(r.text || "")}</p>${r.meta ? `<small>${esc(r.meta)}</small>` : ""}</div>
         </article>`;
       }
@@ -610,6 +663,25 @@
           <div class="field"><label>Méta (ex : PDF · 4 pages)</label><input type="text" data-f="meta" value="${esc(r.meta || "")}"></div>
         </div>
       </div>`).join("") : emptyBox;
+  }
+
+  async function uploadImage(file) {
+    const fd = new FormData();
+    fd.append("file", file, file.name);
+    let res;
+    try {
+      res = await fetchWithTimeout(apiUrl("upload"), {
+        method: "POST",
+        headers: token ? { Authorization: "Bearer " + token } : {},
+        body: fd
+      }, 45000);
+    } catch { throw new Error(networkHelp()); }
+    const ct = res.headers.get("content-type") || "";
+    if (!ct.includes("application/json")) throw new Error("Réponse invalide du serveur (HTTP " + res.status + "). Réessayez.");
+    const data = await res.json();
+    if (res.status === 401) logout();
+    if (!res.ok || !data.ok) throw new Error(data.error || "Échec de l'envoi de l'image.");
+    return data;
   }
 
   function readEditor(box, type) {
@@ -662,13 +734,13 @@
     const b = e.target.closest("[data-res]");
     if (!b) return;
     resFilter = b.getAttribute("data-res");
-    const s = settings || localSettings();
+    const s = settings || DEFAULTS;
     renderResourcesLibrary(s.resources || []);
   });
 
   /* ---------- Fill all forms ---------- */
   function fillAll() {
-    const s = settings || localSettings();
+    const s = settings || clone(DEFAULTS);
     const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ""; };
     set("s-siteName", s.siteName); set("s-tagline", s.tagline); set("s-heroTitle", s.heroTitle); set("s-heroText", s.heroText);
     set("s-footerText", s.footerText);
@@ -787,9 +859,12 @@
     renderNotificationState();
   }
   async function testCloud() {
-    if (offline) return toast("Test disponible après déploiement sur Netlify.", "error");
-    try { await api("test-cloudinary", { body: {} }); toast("Connexion Cloudinary OK : image de test envoyée", "ok"); }
-    catch (err) { toast(err.message, "error"); }
+    try {
+      const d = await api("test-cloudinary", { body: {} });
+      if (d.storage) storage = d.storage;
+      renderStorageState();
+      toast("Connexion Cloudinary OK : image de test envoyée", "ok");
+    } catch (err) { toast(err.message, "error"); }
   }
   $("#saveCloudBtn")?.addEventListener("click", saveCloud);
   $("#testCloudBtn")?.addEventListener("click", testCloud);
@@ -800,7 +875,7 @@
 
   /* ---------- Notifications Chrome (nouvelle demande) ---------- */
   const NOTIF_KEY = "hp_notify_on";
-  let notifOn = localStorage.getItem(NOTIF_KEY) === "1";
+  let notifOn = sessionStorage.getItem(NOTIF_KEY) === "1";
   let swReg = null;
   let notifTimer = null;
   const knownIds = new Set();
@@ -833,7 +908,7 @@
   }
 
   async function checkNewRequests() {
-    if (!notifOn || offline || !token) return;
+    if (!notifOn || !token) return;
     try {
       const data = await api("list");
       const all = data.requests || [];
@@ -859,14 +934,14 @@
       const perm = await Notification.requestPermission();
       if (perm !== "granted") { renderNotifState(); return toast("Notifications non autorisées. Autorisez-les dans Chrome (icône à gauche de l'adresse).", "error"); }
     } catch { return toast("Impossible de demander l'autorisation.", "error"); }
-    notifOn = true; localStorage.setItem(NOTIF_KEY, "1");
+    notifOn = true; sessionStorage.setItem(NOTIF_KEY, "1");
     await registerSw();
     renderNotifState(); startNotifPolling();
     toast("Notifications Chrome activées", "ok");
     await showNotif("Notifications activées", "Vous recevrez une alerte à chaque nouvelle demande client.");
   }
   function disableNotifs() {
-    notifOn = false; localStorage.setItem(NOTIF_KEY, "0");
+    notifOn = false; sessionStorage.setItem(NOTIF_KEY, "0");
     if (notifTimer) { clearInterval(notifTimer); notifTimer = null; }
     renderNotifState();
     toast("Notifications désactivées", "ok");
@@ -883,12 +958,10 @@
   if (notifOn && "Notification" in window && Notification.permission === "granted") startNotifPolling();
 
   async function testDiscord() {
-    if (offline) return toast("Test disponible après déploiement sur Netlify.", "error");
     try { await api("test-discord", { body: {} }); toast("Message de test envoyé sur Discord", "ok"); }
     catch (err) { toast(err.message, "error"); }
   }
   async function testEmail() {
-    if (offline) return toast("Test disponible après déploiement sur Netlify.", "error");
     try { const d = await api("test-email", { body: {} }); toast("Email de test envoyé (" + d.provider + ")", "ok"); }
     catch (err) { toast(err.message, "error"); }
   }
@@ -899,7 +972,6 @@
   $("#clearDiscordBtn")?.addEventListener("click", () => { document.getElementById("s-discordWebhook").value = ""; saveSettings(); });
 
   $("#changePwBtn")?.addEventListener("click", async () => {
-    if (offline) return toast("Disponible après déploiement sur Netlify.", "error");
     const status = $("#settingsStatus");
     try {
       const data = await api("password", { body: { current: $("#pwCurrent").value, next: $("#pwNext").value } });
@@ -915,6 +987,4 @@
   /* ---------- Boot ---------- */
   if (token) showApp();
   else showLogin();
-  // Ancienne session démo : on la supprime pour toujours.
-  try { sessionStorage.removeItem("hp_offline_admin"); } catch {}
 })();

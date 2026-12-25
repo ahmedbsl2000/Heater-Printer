@@ -35,6 +35,7 @@
         <button class="btn btn-primary btn-block btn-lg" type="submit" id="loginBtn">Se connecter</button>
         <p class="form-status" id="loginStatus" role="alert"></p>
       </form>
+      <p class="form-status" id="backendState" role="status"></p>
       <p class="login-hint">Mot de passe par défaut : <code>admin123</code> (à changer dans Paramètres).</p>
       <a href="/" class="back-link">← Retour au site</a>
     </div>
@@ -86,6 +87,15 @@
             <div class="notif-item"><span class="notif-dot" id="dotDiscord"></span><div><strong>Webhook Discord</strong><small id="discordState">Vérification…</small></div><button class="btn btn-sm btn-outline" id="quickDiscordTest">Tester</button></div>
             <div class="notif-item"><span class="notif-dot" id="dotEmail"></span><div><strong>Email (Gmail / Resend / Brevo)</strong><small id="emailState">Vérification…</small></div><button class="btn btn-sm btn-outline" id="quickEmailTest">Tester</button></div>
           </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Suivi des médias (Cloudinary / Netlify Blobs)</h2></div>
+          <p class="muted small" id="storeMode">—</p>
+          <div class="notif-grid">
+            <div class="notif-item"><span class="notif-dot" id="dotCloud"></span><div><strong>Cloudinary</strong><small id="storeCloudCount">0 envoi(s)</small><br><small id="storeCloudLast">Aucun envoi</small></div></div>
+            <div class="notif-item"><span class="notif-dot ok"></span><div><strong>Netlify Blobs</strong><small id="storeBlobCount">0 envoi(s)</small><br><small id="storeBlobLast">Aucun envoi</small></div></div>
+          </div>
+          <p class="muted small" id="storeLast">Aucun média envoyé pour le moment.</p>
         </div>
         <div class="panel">
           <div class="panel-head"><h2>Guide rapide du gérant</h2></div>
@@ -300,7 +310,7 @@
 
         <div class="panel">
           <h2>Stockage des images et fichiers (Cloudinary)</h2>
-          <p class="muted small">Toutes les images envoyées depuis l'admin (nouveaux designs, nouveaux produits) et les fichiers des demandes clients partent sur Cloudinary, avec un lien rapide et public. Créez un compte gratuit sur <b>cloudinary.com</b>, puis Console → API Keys : copiez le cloud name, l'API key et l'API secret. Sans ces clés, les fichiers restent dans Netlify Blobs (stockage gratuit de Netlify).</p>
+          <p class="muted small">Avec les clés Cloudinary, toutes les images envoyées depuis l'admin et les fichiers des demandes clients partent sur Cloudinary, avec un lien rapide et public. Créez un compte gratuit sur <b>cloudinary.com</b>, puis Console → API Keys : copiez le cloud name, l'API key et l'API secret. Sans ces clés, ou si Cloudinary échoue, les fichiers sont enregistrés automatiquement dans Netlify Blobs (stockage gratuit de Netlify). Le tableau de bord compte les fichiers des deux chemins.</p>
           <div class="form-row three">
             <div class="field"><label>Cloud name</label><input id="s-cloudName" type="text" placeholder="ex : dxxxxxx" autocomplete="off"></div>
             <div class="field"><label>API key</label><input id="s-cloudKey" type="text" placeholder="123456789012345" autocomplete="off"></div>
@@ -339,6 +349,6 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script src="/data/catalogue.js"></script>
-  <script src="/js/admin.js?v=4"></script>
+  <script src="/js/admin.js?v=5"></script>
 </body>
 </html>

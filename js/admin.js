@@ -101,7 +101,6 @@
         status.className = "form-status info";
         status.textContent = "Backend non détecté. Ouverture du mode local (démo).";
         offline = true;
-        sessionStorage.setItem("hp_offline_admin", "1");
         setTimeout(() => { showApp(); }, 500);
       } else {
         status.className = "form-status error";
@@ -927,6 +926,5 @@
 
   /* ---------- Boot ---------- */
   if (token) showApp();
-  else if (sessionStorage.getItem("hp_offline_admin")) { offline = true; showApp(); }
   else showLogin();
 })();

@@ -53,10 +53,10 @@
     try {
       res = await fetch("/api/admin?action=" + encodeURIComponent(action), opts);
     } catch {
-      const e = new Error("offline"); e.offline = true; throw e;
+      const e = new Error("Serveur injoignable. Vérifiez votre connexion internet, puis réessayez."); e.offline = true; throw e;
     }
     const ct = res.headers.get("content-type") || "";
-    if (!ct.includes("application/json")) { const e = new Error("offline"); e.offline = true; throw e; }
+    if (!ct.includes("application/json")) { const e = new Error("Réponse invalide du serveur (HTTP " + res.status + "). Réessayez dans quelques secondes."); e.offline = true; e.status = res.status; throw e; }
     const data = await res.json();
     if (res.status === 401 && action !== "login") { logout(); throw new Error(data.error || "Session expirée"); }
     if (!res.ok || data.ok === false) throw new Error(data.error || "Erreur serveur");
@@ -84,28 +84,18 @@
         catch (err) {
           lastErr = err;
           if (!err.offline) break;
-          await new Promise((r) => setTimeout(r, 900));
+          await new Promise((r) => setTimeout(r, 1200));
         }
       }
       if (!data) throw lastErr;
-      if (data.token) {
-        token = data.token;
-        sessionStorage.setItem(TOKEN_KEY, token);
-        sessionStorage.removeItem("hp_offline_admin");
-        offline = false;
-      }
+      if (!data.token) throw new Error("Réponse du serveur sans jeton de connexion.");
+      token = data.token;
+      sessionStorage.setItem(TOKEN_KEY, token);
       $("#loginPassword").value = "";
       showApp();
     } catch (err) {
-      if (err.offline) {
-        status.className = "form-status info";
-        status.textContent = "Backend non détecté. Ouverture du mode local (démo).";
-        offline = true;
-        setTimeout(() => { showApp(); }, 500);
-      } else {
-        status.className = "form-status error";
-        status.textContent = err.message || "Erreur de connexion";
-      }
+      status.className = "form-status error";
+      status.textContent = err.message || "Erreur de connexion";
     } finally {
       btn.disabled = false; btn.textContent = "Se connecter";
     }
@@ -128,29 +118,27 @@
   function localRequests() { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); }
 
   async function loadAll() {
-    if (offline) {
-      requests = localRequests();
-      settings = localSettings();
-      $("#offlineBanner").hidden = false;
-      renderAll();
-      return;
-    }
     try {
       const data = await api("list");
       requests = data.requests || [];
       requests.forEach((r) => knownIds.add(r.id));
       settings = data.settings || clone(DEFAULTS);
-      offline = false;
       $("#offlineBanner").hidden = true;
     } catch (err) {
-      if (!err.offline) { toast(err.message, "error"); return; }
-      offline = true;
-      $("#offlineBanner").hidden = false;
-      requests = localRequests();
-      settings = localSettings();
+      if (err.offline) {
+        $("#offlineBanner").hidden = false;
+        $("#offlineBannerText").textContent = err.message + " Vos modifications ne sont pas enregistrées. Cliquez sur « Réessayer ».";
+        return;
+      }
+      toast(err.message, "error");
+      return;
     }
     renderAll();
   }
+  $("#retryBackendBtn")?.addEventListener("click", () => {
+    $("#offlineBanner").hidden = true;
+    loadAll();
+  });
 
   function renderAll() {
     renderStats(); renderRequests(); renderRecent(); renderNotificationState();
@@ -927,4 +915,6 @@
   /* ---------- Boot ---------- */
   if (token) showApp();
   else showLogin();
+  // Ancienne session démo : on la supprime pour toujours.
+  try { sessionStorage.removeItem("hp_offline_admin"); } catch {}
 })();

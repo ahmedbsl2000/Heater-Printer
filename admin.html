@@ -60,7 +60,8 @@
 
     <main class="admin-main">
       <div class="offline-banner" id="offlineBanner" hidden>
-        ⚠️ Backend Netlify non détecté (mode local). Les modifications restent dans ce navigateur. Déployez sur Netlify pour activer la base de données, les uploads, Discord et les emails.
+        ⚠️ <span id="offlineBannerText">Connexion au serveur impossible.</span>
+        <button class="btn btn-sm btn-outline" id="retryBackendBtn" type="button">Réessayer</button>
       </div>
 
       <!-- DASHBOARD -->
@@ -338,6 +339,6 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script src="/data/catalogue.js"></script>
-  <script src="/js/admin.js"></script>
+  <script src="/js/admin.js?v=4"></script>
 </body>
 </html>
